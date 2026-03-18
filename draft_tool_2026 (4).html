@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>⚾ AL Fantasy Draft 2026</title>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:Arial,sans-serif;background:#eef2f7;color:#1a2a3a;font-size:14px;}
+.app{display:flex;flex-direction:column;min-height:100vh;}
+.app-hdr{display:flex;align-items:center;gap:16px;background:#1A3A5C;color:white;padding:10px 20px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.3);}
+.app-emoji{font-size:26px;}
+.app-name{font-size:16px;font-weight:700;}
+.app-sub{font-size:11px;opacity:.75;}
+.app-nav{display:flex;gap:4px;margin-left:auto;}
+.nav-b{background:rgba(255,255,255,.12);border:none;color:white;padding:7px 13px;border-radius:6px;cursor:pointer;font-size:13px;transition:background .15s;white-space:nowrap;}
+.nav-b:hover{background:rgba(255,255,255,.22);}
+.nav-a{background:#2E6DA4!important;font-weight:700;}
+.reset-b{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:white;padding:6px 11px;border-radius:6px;cursor:pointer;font-size:12px;margin-left:8px;}
+.reset-b:hover{background:rgba(255,255,255,.2);}
+.app-main{flex:1;padding:16px 20px;}
+.page{max-width:1400px;margin:0 auto;}
+.page-title{font-size:19px;font-weight:700;color:#1A3A5C;margin-bottom:14px;}
+.targets-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:white;border-radius:8px;padding:10px 16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+.targets-label{font-weight:700;color:#1A3A5C;font-size:12px;white-space:nowrap;}
+.target-chip{display:flex;flex-direction:column;align-items:center;background:#f0f4f8;border-radius:6px;padding:4px 10px;}
+.tc-key{font-size:10px;color:#666;font-weight:600;text-transform:uppercase;}
+.tc-val{font-size:13px;font-weight:700;color:#1A3A5C;}
+.table-scroll{overflow-x:auto;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.1);}
+.lt{width:100%;border-collapse:collapse;background:white;font-size:13px;}
+.lt th{background:#1A3A5C;color:white;padding:8px 10px;text-align:center;font-size:12px;font-weight:600;white-space:nowrap;}
+.th-l{text-align:left!important;}
+.lt td{padding:7px 10px;text-align:center;border-bottom:1px solid #e8edf2;}
+.lr{cursor:pointer;transition:background .1s;}
+.lr:hover td{background:#f0f5fb;}
+.lr-me td{background:#fffbea;}
+.lr-me:hover td{background:#fff5d0;}
+.td-l{text-align:left;font-weight:600;}
+.star{color:#d4a017;margin-right:4px;}
+.bud-low{color:#c0392b!important;font-weight:700!important;}
+.need-tag{display:inline-block;background:#e8edf2;color:#1A3A5C;border-radius:4px;padding:2px 5px;font-size:11px;margin:1px;font-weight:600;}
+.full{color:#2d8a4e;font-weight:700;}
+.td-stat{white-space:nowrap;}
+.rk{font-size:10px;margin-left:3px;font-weight:700;}
+.table-hint{font-size:11px;color:#888;margin-top:5px;text-align:right;padding:4px;}
+.msg{padding:10px 16px;border-radius:6px;margin-bottom:14px;font-weight:600;font-size:14px;}
+.msg-ok{background:#d4edda;color:#1a5c30;border:1px solid #a8d5b5;}
+.msg-err{background:#fde8e8;color:#c0392b;border:1px solid #f5b5b5;}
+.addpick-page{max-width:740px;}
+.addpick-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;background:white;padding:20px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.1);margin-bottom:16px;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fg label{font-size:11px;font-weight:700;color:#1A3A5C;text-transform:uppercase;letter-spacing:.5px;}
+.fg select,.fg input[type=text]{padding:9px 12px;border:1.5px solid #d0d8e4;border-radius:6px;font-size:14px;background:white;color:#1a2a3a;outline:none;transition:border-color .15s;width:100%;}
+.fg select:focus,.fg input:focus{border-color:#2E6DA4;}
+.fg select:disabled{opacity:.5;cursor:not-allowed;}
+.field-hint{font-size:11px;color:#888;}
+.search-fg{position:relative;grid-column:1/-1;}
+.search-drop{position:absolute;top:calc(100% + 4px);left:0;right:0;background:white;border:1.5px solid #2E6DA4;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.15);z-index:200;list-style:none;max-height:280px;overflow-y:auto;}
+.search-drop li{display:flex;align-items:center;gap:8px;padding:9px 14px;cursor:pointer;border-bottom:1px solid #f0f0f0;transition:background .1s;}
+.search-drop li:hover{background:#f0f5fb;}
+.search-drop li:last-child{border:none;}
+.type-pip{font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;flex-shrink:0;}
+.type-pip.hitter{background:#dbeafe;color:#1e40af;}
+.type-pip.pitcher{background:#dcfce7;color:#166534;}
+.res-name{flex:1;font-weight:600;font-size:13px;}
+.res-team{font-size:12px;color:#666;width:38px;}
+.res-val{font-size:11px;font-weight:700;width:52px;text-align:right;}
+.res-adp{font-size:11px;color:#888;width:65px;text-align:right;}
+.cost-wrap{display:flex;align-items:center;border:1.5px solid #d0d8e4;border-radius:6px;overflow:hidden;}
+.dollar{padding:9px 10px;background:#f5f7fa;color:#555;font-weight:700;border-right:1px solid #d0d8e4;}
+.cost-inp{flex:1;padding:9px 10px;border:none;font-size:14px;outline:none;width:100%;}
+.add-btn{grid-column:1/-1;padding:12px;background:#1A3A5C;color:white;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;transition:background .15s;}
+.add-btn:hover:not(:disabled){background:#2E6DA4;}
+.add-btn:disabled{opacity:.4;cursor:not-allowed;}
+.proj-card{background:white;border-radius:10px;padding:14px 18px;box-shadow:0 2px 8px rgba(0,0,0,.1);border-left:4px solid #2E6DA4;}
+.proj-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.proj-name{font-size:17px;font-weight:700;color:#1A3A5C;}
+.proj-mlb{font-size:12px;color:#666;background:#f0f4f8;padding:2px 8px;border-radius:4px;}
+.proj-type{font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px;}
+.proj-type.hitter{background:#dbeafe;color:#1e40af;}
+.proj-type.pitcher{background:#dcfce7;color:#166534;}
+.val-badge{display:flex;align-items:center;gap:5px;background:#f0fff4;border:1px solid #a8d5b5;border-radius:6px;padding:4px 10px;margin-left:auto;}
+.val-badge-label{font-size:10px;color:#2d8a4e;font-weight:700;text-transform:uppercase;}
+.val-badge-num{font-size:18px;font-weight:700;color:#1a5c30;}
+.val-badge-kp{font-size:11px;color:#666;}
+.val-badge-warn{background:#fff8e6;border-color:#fde68a;}
+.val-badge-warn .val-badge-label{color:#92400e;}
+.val-badge-warn .val-badge-num{color:#92400e;}
+.proj-stats{display:flex;gap:10px;flex-wrap:wrap;}
+.ps{display:flex;flex-direction:column;align-items:center;background:#f5f7fa;border-radius:6px;padding:8px 12px;min-width:52px;}
+.ps-l{font-size:10px;color:#666;font-weight:700;text-transform:uppercase;}
+.ps-v{font-size:18px;font-weight:700;color:#1A3A5C;}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px);}
+.modal{background:white;border-radius:12px;width:100%;max-width:980px;max-height:90vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3);}
+.modal-hdr{display:flex;align-items:center;padding:14px 20px;color:white;flex-shrink:0;}
+.modal-hdr h2{font-size:17px;font-weight:700;flex:1;}
+.modal-meta{display:flex;gap:8px;margin-right:10px;flex-wrap:wrap;}
+.mbud{background:rgba(255,255,255,.25);padding:3px 10px;border-radius:20px;font-size:13px;font-weight:700;}
+.mbud-low{background:rgba(180,40,40,.7)!important;}
+.mpicks{background:rgba(255,255,255,.2);padding:3px 10px;border-radius:20px;font-size:12px;}
+.close-x{background:rgba(255,255,255,.2);border:none;color:white;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.close-x:hover{background:rgba(255,255,255,.35);}
+.modal-body{overflow-y:auto;padding:16px 20px;flex:1;}
+.stat-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-bottom:12px;}
+.sc{background:#f5f7fa;border-radius:8px;padding:8px 6px;text-align:center;}
+.sc-cat{font-size:10px;color:#666;font-weight:700;text-transform:uppercase;}
+.sc-val{font-size:16px;font-weight:700;margin:3px 0 1px;}
+.sc-tgt{font-size:9px;color:#aaa;}
+.sc-bar-bg{height:3px;background:#e0e0e0;border-radius:2px;margin-top:5px;}
+.sc-bar-fg{height:3px;border-radius:2px;}
+.open-bar{display:flex;align-items:center;flex-wrap:wrap;gap:5px;background:#fffbe6;border:1px solid #fde68a;border-radius:6px;padding:8px 12px;margin-bottom:12px;}
+.ob-label{font-size:12px;font-weight:700;color:#92400e;}
+.ob-chip{font-size:11px;font-weight:600;padding:2px 7px;border-radius:4px;}
+.ob-active{background:#fef3c7;color:#92400e;}
+.ob-bn{background:#e0e0e0;color:#666;}
+.rt-head{font-size:13px;color:#1A3A5C;font-weight:700;margin:8px 0 5px;border-bottom:2px solid #e8edf2;padding-bottom:4px;}
+.rt{width:100%;border-collapse:collapse;font-size:12px;}
+.rt th{background:#f5f7fa;color:#444;padding:6px 8px;text-align:center;font-weight:700;font-size:11px;}
+.rt th.th-l{text-align:left;}
+.rt td{padding:6px 8px;text-align:center;border-bottom:1px solid #f0f0f0;}
+.td-pn{text-align:left!important;font-weight:600;}
+.tr-even{background:white;}
+.tr-odd{background:#fafbfc;}
+.pb{display:inline-block;background:#dbeafe;color:#1e40af;font-size:10px;font-weight:700;padding:2px 5px;border-radius:4px;}
+.pb.p{background:#dcfce7;color:#166534;}
+.rm{background:none;border:none;color:#ddd;cursor:pointer;font-size:12px;padding:2px 4px;border-radius:3px;transition:all .1s;}
+.rm:hover{color:#c0392b;background:#fde8e8;}
+.empty-row td{text-align:center;color:#bbb;font-style:italic;padding:14px;}
+.val-cell{font-weight:700;}
+.val-pos{color:#2d8a4e;}
+.val-neg{color:#c0392b;}
+.val-neu{color:#888;}
+.kp-tag{display:inline-block;font-size:10px;font-weight:700;background:#fff3cd;color:#856404;border:1px solid #ffc107;border-radius:3px;padding:1px 4px;margin-left:3px;}
+.surplus-pos{color:#2d8a4e;font-weight:700;}
+.surplus-neg{color:#c0392b;font-weight:700;}
+.surplus-neu{color:#888;}
+.teams-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:14px;}
+.tc{background:white;border-radius:10px;padding:14px 16px;box-shadow:0 1px 6px rgba(0,0,0,.09);cursor:pointer;transition:box-shadow .15s,transform .12s;border:2px solid transparent;}
+.tc:hover{box-shadow:0 4px 18px rgba(0,0,0,.15);transform:translateY(-2px);}
+.tc-me{border-color:#d4a017;background:#fffef5;}
+.tc-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;}
+.tc-name{font-size:14px;font-weight:700;color:#1A3A5C;}
+.tc-bud{font-size:13px;font-weight:700;color:#2d8a4e;background:#f0fff4;padding:2px 9px;border-radius:12px;}
+.tc-bud-low{color:#c0392b!important;background:#fde8e8!important;}
+.tc-sub{font-size:11px;color:#888;margin-bottom:6px;}
+.tc-needs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;min-height:22px;}
+.np{font-size:10px;font-weight:700;background:#e8edf2;color:#1A3A5C;padding:2px 6px;border-radius:4px;}
+.full-pill{font-size:11px;color:#2d8a4e;font-weight:700;}
+.tc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;}
+.tcs{display:flex;flex-direction:column;align-items:center;background:#f8fafc;border-radius:4px;padding:5px 2px;}
+.tcs span{font-size:9px;color:#888;text-transform:uppercase;font-weight:600;}
+.tcs strong{font-size:12px;}
+.avail-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+.type-tog{display:flex;border-radius:8px;overflow:hidden;border:1px solid #d0d8e4;}
+.type-tog button{padding:7px 14px;border:none;background:white;cursor:pointer;font-size:13px;font-weight:600;color:#555;transition:background .1s;}
+.type-tog button:hover{background:#f0f4f8;}
+.tt-a{background:#1A3A5C!important;color:white!important;}
+.ct{display:inline-block;background:rgba(255,255,255,.2);border-radius:10px;padding:1px 7px;font-size:11px;margin-left:3px;}
+.name-filter{padding:7px 12px;border:1.5px solid #d0d8e4;border-radius:6px;font-size:13px;width:190px;outline:none;}
+.name-filter:focus{border-color:#2E6DA4;}
+.avail-ct{font-size:13px;color:#666;}
+.at{width:100%;border-collapse:collapse;background:white;font-size:13px;}
+.at th{background:#1A3A5C;color:white;padding:8px 10px;text-align:center;font-size:12px;font-weight:600;white-space:nowrap;}
+.at th.th-l{text-align:left;}
+.at td{padding:6px 10px;text-align:center;border-bottom:1px solid #f0f0f0;}
+.sh{cursor:pointer;user-select:none;}
+.sh:hover{background:#2E6DA4!important;}
+.sh-a{background:#2E6DA4!important;}
+.td-adp{font-weight:700;color:#2E6DA4;}
+.td-pval{font-weight:700;}
+.role-b{font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;}
+.role-b.SP{background:#dbeafe;color:#1e40af;}
+.role-b.RP{background:#dcfce7;color:#166534;}
+.val-bar-section{background:white;border-radius:8px;padding:12px 16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+.val-bar-title{font-size:12px;font-weight:700;color:#1A3A5C;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;}
+.team-val-row{display:flex;align-items:center;gap:10px;margin-bottom:5px;}
+.tv-name{font-size:12px;width:160px;font-weight:600;color:#1A3A5C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tv-bar-bg{flex:1;height:16px;background:#f0f4f8;border-radius:8px;overflow:hidden;}
+.tv-bar-fg{height:100%;border-radius:8px;transition:width .3s;}
+.tv-val{font-size:12px;font-weight:700;width:60px;text-align:right;}
+.tv-spent{font-size:11px;color:#888;width:80px;text-align:right;}
+@media(max-width:768px){
+  .addpick-grid{grid-template-columns:1fr;}
+  .stat-grid{grid-template-columns:repeat(4,1fr);}
+  .app-name{font-size:13px;}
+  .nav-b{padding:6px 9px;font-size:12px;}
+}
+</style>
+</head>
+<body>
+<div id="root"><div style="display:flex;align-items:center;justify-content:center;height:100vh;font-family:Arial;color:#1A3A5C;font-size:18px;">⚾ Loading...</div></div>
+<script>
+const HITTERS = [{"name": "Aaron Judge", "mlbTeam": "NYY", "type": "hitter", "PA": 632, "HR": 45, "RBI": 112, "SB": 8, "AVG": 0.286, "ADP": 1.9, "avgValue": 55.0, "keeperCost": 55}, {"name": "Bobby Witt Jr.", "mlbTeam": "KCR", "type": "hitter", "PA": 651, "HR": 29, "RBI": 93, "SB": 33, "AVG": 0.289, "ADP": 3.1, "avgValue": 60.3, "keeperCost": null}, {"name": "Jos\u00e9 Ram\u00edrez", "mlbTeam": "CLE", "type": "hitter", "PA": 630, "HR": 26, "RBI": 86, "SB": 31, "AVG": 0.272, "ADP": 6.0, "avgValue": 45.8, "keeperCost": 56}, {"name": "Julio Rodr\u00edguez", "mlbTeam": "SEA", "type": "hitter", "PA": 648, "HR": 29, "RBI": 92, "SB": 25, "AVG": 0.271, "ADP": 9.6, "avgValue": 48.6, "keeperCost": null}, {"name": "Gunnar Henderson", "mlbTeam": "BAL", "type": "hitter", "PA": 659, "HR": 27, "RBI": 85, "SB": 22, "AVG": 0.271, "ADP": 12.3, "avgValue": 42.7, "keeperCost": 12}, {"name": "Junior Caminero", "mlbTeam": "TBR", "type": "hitter", "PA": 599, "HR": 35, "RBI": 104, "SB": 5, "AVG": 0.27, "ADP": 16.7, "avgValue": 40.4, "keeperCost": 11}, {"name": "Cal Raleigh", "mlbTeam": "SEA", "type": "hitter", "PA": 620, "HR": 39, "RBI": 101, "SB": 7, "AVG": 0.228, "ADP": 18.1, "avgValue": 40.5, "keeperCost": 20}, {"name": "Vladimir Guerrero Jr.", "mlbTeam": "TOR", "type": "hitter", "PA": 654, "HR": 32, "RBI": 100, "SB": 5, "AVG": 0.296, "ADP": 18.4, "avgValue": 47.3, "keeperCost": null}, {"name": "Nick Kurtz", "mlbTeam": "ATH", "type": "hitter", "PA": 550, "HR": 32, "RBI": 88, "SB": 3, "AVG": 0.258, "ADP": 18.4, "avgValue": 29.0, "keeperCost": 1}, {"name": "Jazz Chisholm Jr.", "mlbTeam": "NYY", "type": "hitter", "PA": 557, "HR": 26, "RBI": 74, "SB": 29, "AVG": 0.236, "ADP": 19.9, "avgValue": 32.7, "keeperCost": 46}, {"name": "Pete Alonso", "mlbTeam": "BAL", "type": "hitter", "PA": 653, "HR": 37, "RBI": 104, "SB": 2, "AVG": 0.26, "ADP": 24.4, "avgValue": 38.2, "keeperCost": null}, {"name": "Zach Neto", "mlbTeam": "LAA", "type": "hitter", "PA": 608, "HR": 26, "RBI": 76, "SB": 26, "AVG": 0.253, "ADP": 29.9, "avgValue": 35.5, "keeperCost": 25}, {"name": "Yordan Alvarez", "mlbTeam": "HOU", "type": "hitter", "PA": 525, "HR": 29, "RBI": 83, "SB": 3, "AVG": 0.294, "ADP": 33.0, "avgValue": 33.7, "keeperCost": null}, {"name": "Wyatt Langford", "mlbTeam": "TEX", "type": "hitter", "PA": 590, "HR": 23, "RBI": 73, "SB": 20, "AVG": 0.255, "ADP": 40.7, "avgValue": 29.7, "keeperCost": 38}, {"name": "Brent Rooker", "mlbTeam": "ATH", "type": "hitter", "PA": 628, "HR": 33, "RBI": 98, "SB": 6, "AVG": 0.267, "ADP": 43.8, "avgValue": 39.9, "keeperCost": null}, {"name": "Roman Anthony", "mlbTeam": "BOS", "type": "hitter", "PA": 570, "HR": 18, "RBI": 66, "SB": 9, "AVG": 0.266, "ADP": 52.2, "avgValue": 20.7, "keeperCost": 18}, {"name": "Ben Rice", "mlbTeam": "NYY", "type": "hitter", "PA": 503, "HR": 24, "RBI": 71, "SB": 4, "AVG": 0.246, "ADP": 53.6, "avgValue": 26.8, "keeperCost": 10}, {"name": "Shea Langeliers", "mlbTeam": "ATH", "type": "hitter", "PA": 520, "HR": 28, "RBI": 81, "SB": 5, "AVG": 0.254, "ADP": 54.7, "avgValue": 35.4, "keeperCost": 19}, {"name": "Josh Naylor", "mlbTeam": "SEA", "type": "hitter", "PA": 588, "HR": 21, "RBI": 82, "SB": 15, "AVG": 0.262, "ADP": 64.5, "avgValue": 30.5, "keeperCost": null}, {"name": "Maikel Garcia", "mlbTeam": "KCR", "type": "hitter", "PA": 632, "HR": 12, "RBI": 65, "SB": 25, "AVG": 0.27, "ADP": 66.2, "avgValue": 28.3, "keeperCost": null}, {"name": "Jarren Duran", "mlbTeam": "BOS", "type": "hitter", "PA": 609, "HR": 17, "RBI": 70, "SB": 23, "AVG": 0.26, "ADP": 66.7, "avgValue": 28.4, "keeperCost": 28}, {"name": "Byron Buxton", "mlbTeam": "MIN", "type": "hitter", "PA": 495, "HR": 25, "RBI": 68, "SB": 14, "AVG": 0.249, "ADP": 72.2, "avgValue": 24.2, "keeperCost": 19}, {"name": "Vinnie Pasquantino", "mlbTeam": "KCR", "type": "hitter", "PA": 600, "HR": 25, "RBI": 86, "SB": 1, "AVG": 0.259, "ADP": 76.7, "avgValue": 23.4, "keeperCost": 11}, {"name": "Riley Greene", "mlbTeam": "DET", "type": "hitter", "PA": 610, "HR": 27, "RBI": 88, "SB": 3, "AVG": 0.258, "ADP": 77.6, "avgValue": 28.3, "keeperCost": 30}, {"name": "Cody Bellinger", "mlbTeam": "NYY", "type": "hitter", "PA": 591, "HR": 22, "RBI": 80, "SB": 11, "AVG": 0.258, "ADP": 79.8, "avgValue": 27.2, "keeperCost": 35}, {"name": "Tyler Soderstrom", "mlbTeam": "ATH", "type": "hitter", "PA": 538, "HR": 23, "RBI": 76, "SB": 5, "AVG": 0.256, "ADP": 83.2, "avgValue": 21.7, "keeperCost": 15}, {"name": "Randy Arozarena", "mlbTeam": "SEA", "type": "hitter", "PA": 644, "HR": 22, "RBI": 74, "SB": 23, "AVG": 0.233, "ADP": 89.4, "avgValue": 24.1, "keeperCost": 26}, {"name": "Salvador Perez", "mlbTeam": "KCR", "type": "hitter", "PA": 572, "HR": 26, "RBI": 85, "SB": 0, "AVG": 0.251, "ADP": 91.7, "avgValue": 30.4, "keeperCost": 28}, {"name": "George Springer", "mlbTeam": "TOR", "type": "hitter", "PA": 575, "HR": 25, "RBI": 74, "SB": 13, "AVG": 0.259, "ADP": 92.8, "avgValue": 27.4, "keeperCost": 14}, {"name": "Corey Seager", "mlbTeam": "TEX", "type": "hitter", "PA": 513, "HR": 25, "RBI": 74, "SB": 2, "AVG": 0.271, "ADP": 95.5, "avgValue": 24.2, "keeperCost": null}, {"name": "Trevor Story", "mlbTeam": "BOS", "type": "hitter", "PA": 518, "HR": 18, "RBI": 67, "SB": 19, "AVG": 0.251, "ADP": 109.0, "avgValue": 23.7, "keeperCost": 2}, {"name": "Yainer Diaz", "mlbTeam": "HOU", "type": "hitter", "PA": 524, "HR": 19, "RBI": 69, "SB": 1, "AVG": 0.271, "ADP": 110.6, "avgValue": 29.8, "keeperCost": null}, {"name": "Jeremy Pe\u00f1a", "mlbTeam": "HOU", "type": "hitter", "PA": 584, "HR": 16, "RBI": 65, "SB": 16, "AVG": 0.271, "ADP": 112.2, "avgValue": 26.8, "keeperCost": 29}, {"name": "Jose Altuve", "mlbTeam": "HOU", "type": "hitter", "PA": 587, "HR": 20, "RBI": 67, "SB": 12, "AVG": 0.262, "ADP": 115.3, "avgValue": 24.2, "keeperCost": null}, {"name": "Jo Adell", "mlbTeam": "LAA", "type": "hitter", "PA": 515, "HR": 28, "RBI": 77, "SB": 8, "AVG": 0.236, "ADP": 118.9, "avgValue": 21.3, "keeperCost": null}, {"name": "Luke Keaschall", "mlbTeam": "MIN", "type": "hitter", "PA": 463, "HR": 9, "RBI": 50, "SB": 19, "AVG": 0.268, "ADP": 123.5, "avgValue": 17.1, "keeperCost": 5}, {"name": "Cedanne Rafaela", "mlbTeam": "BOS", "type": "hitter", "PA": 548, "HR": 16, "RBI": 66, "SB": 20, "AVG": 0.257, "ADP": 129.4, "avgValue": 25.6, "keeperCost": 11}, {"name": "Yandy D\u00edaz", "mlbTeam": "TBR", "type": "hitter", "PA": 605, "HR": 20, "RBI": 75, "SB": 2, "AVG": 0.29, "ADP": 137.3, "avgValue": 27.7, "keeperCost": 16}, {"name": "Brandon Nimmo", "mlbTeam": "TEX", "type": "hitter", "PA": 624, "HR": 20, "RBI": 70, "SB": 9, "AVG": 0.251, "ADP": 143.8, "avgValue": 18.6, "keeperCost": null}, {"name": "Taylor Ward", "mlbTeam": "BAL", "type": "hitter", "PA": 611, "HR": 26, "RBI": 81, "SB": 5, "AVG": 0.244, "ADP": 149.5, "avgValue": 21.5, "keeperCost": 16}, {"name": "Adley Rutschman", "mlbTeam": "BAL", "type": "hitter", "PA": 554, "HR": 18, "RBI": 66, "SB": 1, "AVG": 0.253, "ADP": 150.9, "avgValue": 22.1, "keeperCost": null}, {"name": "Lawrence Butler", "mlbTeam": "ATH", "type": "hitter", "PA": 543, "HR": 21, "RBI": 69, "SB": 17, "AVG": 0.245, "ADP": 157.2, "avgValue": 22.2, "keeperCost": 15}, {"name": "Alejandro Kirk", "mlbTeam": "TOR", "type": "hitter", "PA": 469, "HR": 15, "RBI": 60, "SB": 1, "AVG": 0.271, "ADP": 157.6, "avgValue": 22.7, "keeperCost": 9}, {"name": "Willson Contreras", "mlbTeam": "BOS", "type": "hitter", "PA": 499, "HR": 20, "RBI": 67, "SB": 4, "AVG": 0.252, "ADP": 168.2, "avgValue": 13.7, "keeperCost": null}, {"name": "Steven Kwan", "mlbTeam": "CLE", "type": "hitter", "PA": 629, "HR": 8, "RBI": 54, "SB": 17, "AVG": 0.274, "ADP": 169.2, "avgValue": 21.5, "keeperCost": null}, {"name": "Samuel Basallo", "mlbTeam": "BAL", "type": "hitter", "PA": 427, "HR": 19, "RBI": 59, "SB": 2, "AVG": 0.238, "ADP": 172.5, "avgValue": 18.2, "keeperCost": 12}, {"name": "Mike Trout", "mlbTeam": "LAA", "type": "hitter", "PA": 461, "HR": 22, "RBI": 61, "SB": 3, "AVG": 0.235, "ADP": 178.9, "avgValue": 9.6, "keeperCost": null}, {"name": "Jac Caglianone", "mlbTeam": "KCR", "type": "hitter", "PA": 460, "HR": 19, "RBI": 61, "SB": 3, "AVG": 0.246, "ADP": 181.4, "avgValue": 11.6, "keeperCost": 9}, {"name": "Spencer Torkelson", "mlbTeam": "DET", "type": "hitter", "PA": 610, "HR": 27, "RBI": 83, "SB": 2, "AVG": 0.234, "ADP": 182.3, "avgValue": 17.2, "keeperCost": 6}, {"name": "Royce Lewis", "mlbTeam": "MIN", "type": "hitter", "PA": 456, "HR": 17, "RBI": 58, "SB": 9, "AVG": 0.246, "ADP": 184.2, "avgValue": 11.1, "keeperCost": 11}, {"name": "Chandler Simpson", "mlbTeam": "TBR", "type": "hitter", "PA": 453, "HR": 0, "RBI": 35, "SB": 41, "AVG": 0.287, "ADP": 184.9, "avgValue": 25.3, "keeperCost": 4}, {"name": "Jacob Wilson", "mlbTeam": "ATH", "type": "hitter", "PA": 518, "HR": 9, "RBI": 60, "SB": 5, "AVG": 0.294, "ADP": 190.6, "avgValue": 20.8, "keeperCost": 11}, {"name": "Jonathan Aranda", "mlbTeam": "TBR", "type": "hitter", "PA": 497, "HR": 18, "RBI": 65, "SB": 1, "AVG": 0.263, "ADP": 195.5, "avgValue": 13.7, "keeperCost": null}, {"name": "Addison Barger", "mlbTeam": "TOR", "type": "hitter", "PA": 475, "HR": 18, "RBI": 64, "SB": 4, "AVG": 0.243, "ADP": 196.4, "avgValue": 10.7, "keeperCost": 7}, {"name": "Jackson Holliday", "mlbTeam": "BAL", "type": "hitter", "PA": 524, "HR": 15, "RBI": 56, "SB": 14, "AVG": 0.249, "ADP": 198.9, "avgValue": 15.3, "keeperCost": null}, {"name": "Daulton Varsho", "mlbTeam": "TOR", "type": "hitter", "PA": 505, "HR": 24, "RBI": 69, "SB": 8, "AVG": 0.224, "ADP": 199.9, "avgValue": 13.7, "keeperCost": 10}, {"name": "Jos\u00e9 Caballero", "mlbTeam": "NYY", "type": "hitter", "PA": 341, "HR": 7, "RBI": 30, "SB": 34, "AVG": 0.218, "ADP": 205.4, "avgValue": 8.0, "keeperCost": null}, {"name": "Wilyer Abreu", "mlbTeam": "BOS", "type": "hitter", "PA": 464, "HR": 20, "RBI": 64, "SB": 8, "AVG": 0.245, "ADP": 206.7, "avgValue": 14.3, "keeperCost": 14}, {"name": "Christian Walker", "mlbTeam": "HOU", "type": "hitter", "PA": 550, "HR": 25, "RBI": 74, "SB": 3, "AVG": 0.231, "ADP": 209.1, "avgValue": 12.9, "keeperCost": null}, {"name": "Caleb Durbin", "mlbTeam": "BOS", "type": "hitter", "PA": 491, "HR": 9, "RBI": 51, "SB": 19, "AVG": 0.255, "ADP": 224.4, "avgValue": 13.2, "keeperCost": null}, {"name": "Kyle Teel", "mlbTeam": "CHW", "type": "hitter", "PA": 417, "HR": 11, "RBI": 45, "SB": 6, "AVG": 0.246, "ADP": 227.6, "avgValue": 12.6, "keeperCost": 12}, {"name": "Kerry Carpenter", "mlbTeam": "DET", "type": "hitter", "PA": 454, "HR": 23, "RBI": 70, "SB": 2, "AVG": 0.255, "ADP": 234.9, "avgValue": 18.3, "keeperCost": 15}, {"name": "Isaac Paredes", "mlbTeam": "HOU", "type": "hitter", "PA": 502, "HR": 20, "RBI": 65, "SB": 1, "AVG": 0.24, "ADP": 237.4, "avgValue": 9.0, "keeperCost": null}, {"name": "Jake Burger", "mlbTeam": "TEX", "type": "hitter", "PA": 507, "HR": 24, "RBI": 72, "SB": 2, "AVG": 0.242, "ADP": 238.4, "avgValue": 13.3, "keeperCost": null}, {"name": "Colson Montgomery", "mlbTeam": "CHW", "type": "hitter", "PA": 535, "HR": 23, "RBI": 71, "SB": 3, "AVG": 0.218, "ADP": 243.7, "avgValue": 9.2, "keeperCost": 5}, {"name": "Logan O'Hoppe", "mlbTeam": "LAA", "type": "hitter", "PA": 426, "HR": 18, "RBI": 53, "SB": 2, "AVG": 0.232, "ADP": 244.7, "avgValue": 14.0, "keeperCost": null}, {"name": "Kyle Manzardo", "mlbTeam": "CLE", "type": "hitter", "PA": 482, "HR": 22, "RBI": 67, "SB": 2, "AVG": 0.237, "ADP": 245.6, "avgValue": 10.2, "keeperCost": 10}, {"name": "Gleyber Torres", "mlbTeam": "DET", "type": "hitter", "PA": 634, "HR": 18, "RBI": 69, "SB": 6, "AVG": 0.259, "ADP": 249.1, "avgValue": 19.7, "keeperCost": null}, {"name": "Trent Grisham", "mlbTeam": "NYY", "type": "hitter", "PA": 510, "HR": 23, "RBI": 62, "SB": 6, "AVG": 0.219, "ADP": 251.0, "avgValue": 8.4, "keeperCost": 1}, {"name": "Colton Cowser", "mlbTeam": "BAL", "type": "hitter", "PA": 468, "HR": 19, "RBI": 59, "SB": 12, "AVG": 0.232, "ADP": 253.9, "avgValue": 12.2, "keeperCost": 11}, {"name": "Giancarlo Stanton", "mlbTeam": "NYY", "type": "hitter", "PA": 364, "HR": 22, "RBI": 56, "SB": 0, "AVG": 0.222, "ADP": 255.9, "avgValue": 5.0, "keeperCost": 10}, {"name": "Austin Wells", "mlbTeam": "NYY", "type": "hitter", "PA": 427, "HR": 17, "RBI": 55, "SB": 4, "AVG": 0.223, "ADP": 256.6, "avgValue": 13.8, "keeperCost": null}, {"name": "Dillon Dingler", "mlbTeam": "DET", "type": "hitter", "PA": 397, "HR": 12, "RBI": 50, "SB": 1, "AVG": 0.243, "ADP": 267.6, "avgValue": 11.6, "keeperCost": 3}, {"name": "Brendan Donovan", "mlbTeam": "SEA", "type": "hitter", "PA": 548, "HR": 12, "RBI": 57, "SB": 5, "AVG": 0.27, "ADP": 270.5, "avgValue": 14.7, "keeperCost": null}, {"name": "Evan Carter", "mlbTeam": "TEX", "type": "hitter", "PA": 408, "HR": 10, "RBI": 41, "SB": 16, "AVG": 0.238, "ADP": 279.9, "avgValue": 6.1, "keeperCost": null}, {"name": "Carlos Correa", "mlbTeam": "HOU", "type": "hitter", "PA": 521, "HR": 15, "RBI": 60, "SB": 0, "AVG": 0.261, "ADP": 282.5, "avgValue": 11.9, "keeperCost": 18}, {"name": "Miguel Vargas", "mlbTeam": "CHW", "type": "hitter", "PA": 541, "HR": 18, "RBI": 63, "SB": 7, "AVG": 0.239, "ADP": 294.6, "avgValue": 9.3, "keeperCost": 1}, {"name": "Josh Lowe", "mlbTeam": "LAA", "type": "hitter", "PA": 441, "HR": 13, "RBI": 47, "SB": 19, "AVG": 0.244, "ADP": 306.5, "avgValue": 13.3, "keeperCost": 12}, {"name": "Ryan Jeffers", "mlbTeam": "MIN", "type": "hitter", "PA": 460, "HR": 14, "RBI": 52, "SB": 2, "AVG": 0.242, "ADP": 307.8, "avgValue": 13.2, "keeperCost": null}, {"name": "Jasson Dom\u00ednguez", "mlbTeam": "NYY", "type": "hitter", "PA": 270, "HR": 11, "RBI": 41, "SB": 17, "AVG": 0.246, "ADP": 324.1, "avgValue": 3.6, "keeperCost": 13}, {"name": "Cedric Mullins", "mlbTeam": "TBR", "type": "hitter", "PA": 446, "HR": 15, "RBI": 51, "SB": 19, "AVG": 0.227, "ADP": 325.1, "avgValue": 10.5, "keeperCost": null}, {"name": "Ernie Clement", "mlbTeam": "TOR", "type": "hitter", "PA": 507, "HR": 10, "RBI": 54, "SB": 8, "AVG": 0.265, "ADP": 343.9, "avgValue": 11.0, "keeperCost": 3}, {"name": "Andr\u00e9s Gim\u00e9nez", "mlbTeam": "TOR", "type": "hitter", "PA": 534, "HR": 11, "RBI": 54, "SB": 19, "AVG": 0.249, "ADP": 371.4, "avgValue": 16.2, "keeperCost": null}, {"name": "Matt Wallner", "mlbTeam": "MIN", "type": "hitter", "PA": 465, "HR": 21, "RBI": 63, "SB": 4, "AVG": 0.229, "ADP": 372.0, "avgValue": 10.1, "keeperCost": 3}, {"name": "Cam Smith", "mlbTeam": "HOU", "type": "hitter", "PA": 434, "HR": 10, "RBI": 46, "SB": 7, "AVG": 0.243, "ADP": 385.8, "avgValue": 2.9, "keeperCost": null}, {"name": "Carlos Narv\u00e1ez", "mlbTeam": "BOS", "type": "hitter", "PA": 389, "HR": 11, "RBI": 44, "SB": 3, "AVG": 0.226, "ADP": 414.4, "avgValue": 6.3, "keeperCost": 2}, {"name": "Dylan Beavers", "mlbTeam": "BAL", "type": "hitter", "PA": 419, "HR": 13, "RBI": 50, "SB": 12, "AVG": 0.244, "ADP": 423.5, "avgValue": 9.0, "keeperCost": 1}, {"name": "Luisangel Acu\u00f1a", "mlbTeam": "CHW", "type": "hitter", "PA": 397, "HR": 4, "RBI": 33, "SB": 21, "AVG": 0.249, "ADP": 427.9, "avgValue": 6.2, "keeperCost": null}, {"name": "Colt Keith", "mlbTeam": "DET", "type": "hitter", "PA": 499, "HR": 15, "RBI": 60, "SB": 3, "AVG": 0.261, "ADP": 444.5, "avgValue": 14.3, "keeperCost": null}, {"name": "Dominic Canzone", "mlbTeam": "SEA", "type": "hitter", "PA": 397, "HR": 15, "RBI": 51, "SB": 4, "AVG": 0.241, "ADP": 475.2, "avgValue": 5.4, "keeperCost": 1}, {"name": "Josh Smith", "mlbTeam": "TEX", "type": "hitter", "PA": 501, "HR": 10, "RBI": 45, "SB": 9, "AVG": 0.241, "ADP": 486.2, "avgValue": 3.7, "keeperCost": null}, {"name": "Jeff McNeil", "mlbTeam": "ATH", "type": "hitter", "PA": 507, "HR": 12, "RBI": 55, "SB": 3, "AVG": 0.265, "ADP": 486.7, "avgValue": 10.5, "keeperCost": null}, {"name": "Zach McKinstry", "mlbTeam": "DET", "type": "hitter", "PA": 397, "HR": 8, "RBI": 37, "SB": 14, "AVG": 0.237, "ADP": 490.3, "avgValue": 3.6, "keeperCost": 10}, {"name": "Lenyn Sosa", "mlbTeam": "CHW", "type": "hitter", "PA": 424, "HR": 15, "RBI": 54, "SB": 2, "AVG": 0.248, "ADP": 498.6, "avgValue": 7.7, "keeperCost": 10}, {"name": "Edgar Quero", "mlbTeam": "CHW", "type": "hitter", "PA": 420, "HR": 8, "RBI": 43, "SB": 1, "AVG": 0.252, "ADP": 511.8, "avgValue": 9.0, "keeperCost": 4}, {"name": "Tyler O'Neill", "mlbTeam": "BAL", "type": "hitter", "PA": 366, "HR": 18, "RBI": 50, "SB": 4, "AVG": 0.235, "ADP": 516.1, "avgValue": 6.1, "keeperCost": null}, {"name": "Brooks Lee", "mlbTeam": "MIN", "type": "hitter", "PA": 498, "HR": 13, "RBI": 55, "SB": 4, "AVG": 0.244, "ADP": 520.4, "avgValue": 6.3, "keeperCost": 5}, {"name": "Coby Mayo", "mlbTeam": "BAL", "type": "hitter", "PA": 287, "HR": 16, "RBI": 50, "SB": 3, "AVG": 0.231, "ADP": 533.0, "avgValue": -1.7, "keeperCost": null}, {"name": "Jordan Westburg", "mlbTeam": "BAL", "type": "hitter", "PA": 427, "HR": 18, "RBI": 57, "SB": 4, "AVG": 0.261, "ADP": 535.8, "avgValue": 13.5, "keeperCost": null}, {"name": "Nolan Schanuel", "mlbTeam": "LAA", "type": "hitter", "PA": 577, "HR": 12, "RBI": 57, "SB": 6, "AVG": 0.261, "ADP": 572.2, "avgValue": 10.4, "keeperCost": 18}, {"name": "Jes\u00fas S\u00e1nchez", "mlbTeam": "TOR", "type": "hitter", "PA": 425, "HR": 16, "RBI": 53, "SB": 9, "AVG": 0.246, "ADP": 579.0, "avgValue": 10.5, "keeperCost": null}, {"name": "Jonathan India", "mlbTeam": "KCR", "type": "hitter", "PA": 514, "HR": 12, "RBI": 50, "SB": 6, "AVG": 0.244, "ADP": 603.5, "avgValue": 5.2, "keeperCost": null}, {"name": "Marcelo Mayer", "mlbTeam": "BOS", "type": "hitter", "PA": 362, "HR": 9, "RBI": 42, "SB": 5, "AVG": 0.245, "ADP": 618.1, "avgValue": -1.2, "keeperCost": 11}, {"name": "Chase Meidroth", "mlbTeam": "CHW", "type": "hitter", "PA": 520, "HR": 7, "RBI": 41, "SB": 11, "AVG": 0.251, "ADP": 621.9, "avgValue": 5.0, "keeperCost": null}, {"name": "Josh Jung", "mlbTeam": "TEX", "type": "hitter", "PA": 478, "HR": 15, "RBI": 57, "SB": 3, "AVG": 0.247, "ADP": 628.5, "avgValue": 6.4, "keeperCost": null}, {"name": "Anthony Volpe", "mlbTeam": "NYY", "type": "hitter", "PA": 498, "HR": 15, "RBI": 56, "SB": 18, "AVG": 0.228, "ADP": 634.4, "avgValue": 11.7, "keeperCost": null}, {"name": "Austin Hays", "mlbTeam": "CHW", "type": "hitter", "PA": 420, "HR": 13, "RBI": 49, "SB": 4, "AVG": 0.244, "ADP": 634.9, "avgValue": 5.0, "keeperCost": null}, {"name": "Josh Bell", "mlbTeam": "MIN", "type": "hitter", "PA": 520, "HR": 19, "RBI": 63, "SB": 1, "AVG": 0.25, "ADP": 652.4, "avgValue": 9.9, "keeperCost": null}, {"name": "Bo Naylor", "mlbTeam": "CLE", "type": "hitter", "PA": 428, "HR": 16, "RBI": 50, "SB": 4, "AVG": 0.216, "ADP": 652.6, "avgValue": 9.5, "keeperCost": null}, {"name": "Isaac Collins", "mlbTeam": "KCR", "type": "hitter", "PA": 403, "HR": 8, "RBI": 42, "SB": 13, "AVG": 0.238, "ADP": 658.9, "avgValue": 3.5, "keeperCost": null}, {"name": "Jorge Soler", "mlbTeam": "LAA", "type": "hitter", "PA": 446, "HR": 20, "RBI": 57, "SB": 1, "AVG": 0.226, "ADP": 667.4, "avgValue": 3.8, "keeperCost": 2}, {"name": "Victor Caratini", "mlbTeam": "MIN", "type": "hitter", "PA": 331, "HR": 9, "RBI": 37, "SB": 1, "AVG": 0.251, "ADP": 691.6, "avgValue": 6.9, "keeperCost": 1}, {"name": "Jacob Melton", "mlbTeam": "TBR", "type": "hitter", "PA": 215, "HR": 7, "RBI": 29, "SB": 14, "AVG": 0.223, "ADP": 698.2, "avgValue": -4.4, "keeperCost": 1}, {"name": "Kody Clemens", "mlbTeam": "MIN", "type": "hitter", "PA": 295, "HR": 13, "RBI": 41, "SB": 3, "AVG": 0.231, "ADP": 699.8, "avgValue": 0.4, "keeperCost": 2}, {"name": "Victor Robles", "mlbTeam": "SEA", "type": "hitter", "PA": 282, "HR": 5, "RBI": 25, "SB": 15, "AVG": 0.241, "ADP": 702.4, "avgValue": -1.1, "keeperCost": 1}, {"name": "Lane Thomas", "mlbTeam": "KCR", "type": "hitter", "PA": 425, "HR": 13, "RBI": 48, "SB": 15, "AVG": 0.232, "ADP": 714.6, "avgValue": 8.1, "keeperCost": 3}, {"name": "Max Muncy", "mlbTeam": "ATH", "type": "hitter", "PA": 352, "HR": 10, "RBI": 43, "SB": 4, "AVG": 0.239, "ADP": 722.4, "avgValue": 1.2, "keeperCost": 5}, {"name": "Ryan McMahon", "mlbTeam": "NYY", "type": "hitter", "PA": 484, "HR": 17, "RBI": 55, "SB": 3, "AVG": 0.211, "ADP": 731.7, "avgValue": -2.0, "keeperCost": null}, {"name": "Anthony Santander", "mlbTeam": "TOR", "type": "hitter", "PA": 258, "HR": 20, "RBI": 57, "SB": 1, "AVG": 0.228, "ADP": 735.2, "avgValue": 0.1, "keeperCost": null}, {"name": "Rhys Hoskins", "mlbTeam": "CLE", "type": "hitter", "PA": 381, "HR": 15, "RBI": 48, "SB": 2, "AVG": 0.22, "ADP": 738.8, "avgValue": -1.6, "keeperCost": null}, {"name": "Denzel Clarke", "mlbTeam": "ATH", "type": "hitter", "PA": 353, "HR": 7, "RBI": 35, "SB": 11, "AVG": 0.227, "ADP": 739.3, "avgValue": -1.6, "keeperCost": null}, {"name": "Kristian Campbell", "mlbTeam": "BOS", "type": "hitter", "PA": 259, "HR": 9, "RBI": 50, "SB": 5, "AVG": 0.246, "ADP": 739.5, "avgValue": -2.6, "keeperCost": null}, {"name": "Javier B\u00e1ez", "mlbTeam": "DET", "type": "hitter", "PA": 354, "HR": 9, "RBI": 42, "SB": 5, "AVG": 0.235, "ADP": 742.9, "avgValue": 0.3, "keeperCost": 3}, {"name": "Andrew Benintendi", "mlbTeam": "CHW", "type": "hitter", "PA": 477, "HR": 15, "RBI": 56, "SB": 3, "AVG": 0.249, "ADP": 743.0, "avgValue": 8.3, "keeperCost": null}, {"name": "Zach Cole", "mlbTeam": "HOU", "type": "hitter", "PA": 363, "HR": 13, "RBI": 47, "SB": 10, "AVG": 0.212, "ADP": 743.3, "avgValue": 0.7, "keeperCost": 2}, {"name": "Jake Meyers", "mlbTeam": "HOU", "type": "hitter", "PA": 422, "HR": 9, "RBI": 41, "SB": 11, "AVG": 0.251, "ADP": 743.4, "avgValue": 4.7, "keeperCost": 1}, {"name": "Brooks Baldwin", "mlbTeam": "CHW", "type": "hitter", "PA": 372, "HR": 13, "RBI": 46, "SB": 8, "AVG": 0.246, "ADP": 746.7, "avgValue": 5.6, "keeperCost": 4}, {"name": "George Valera", "mlbTeam": "CLE", "type": "hitter", "PA": 345, "HR": 11, "RBI": 38, "SB": 2, "AVG": 0.228, "ADP": 746.8, "avgValue": -3.8, "keeperCost": null}, {"name": "Masataka Yoshida", "mlbTeam": "BOS", "type": "hitter", "PA": 260, "HR": 7, "RBI": 36, "SB": 3, "AVG": 0.276, "ADP": 746.8, "avgValue": -1.5, "keeperCost": null}, {"name": "Christian Moore", "mlbTeam": "LAA", "type": "hitter", "PA": 379, "HR": 10, "RBI": 42, "SB": 7, "AVG": 0.225, "ADP": 746.9, "avgValue": -1.3, "keeperCost": null}, {"name": "Gabriel Arias", "mlbTeam": "CLE", "type": "hitter", "PA": 418, "HR": 12, "RBI": 44, "SB": 8, "AVG": 0.228, "ADP": 746.9, "avgValue": 1.4, "keeperCost": null}, {"name": "Carson Williams", "mlbTeam": "TBR", "type": "hitter", "PA": 414, "HR": 16, "RBI": 53, "SB": 12, "AVG": 0.214, "ADP": 747.1, "avgValue": 4.7, "keeperCost": 5}, {"name": "Paul Goldschmidt", "mlbTeam": "NYY", "type": "hitter", "PA": 413, "HR": 13, "RBI": 51, "SB": 4, "AVG": 0.252, "ADP": 747.1, "avgValue": 5.9, "keeperCost": null}, {"name": "Trevor Larnach", "mlbTeam": "MIN", "type": "hitter", "PA": 433, "HR": 13, "RBI": 50, "SB": 3, "AVG": 0.248, "ADP": 747.1, "avgValue": 5.6, "keeperCost": null}, {"name": "Blaze Alexander", "mlbTeam": "BAL", "type": "hitter", "PA": 332, "HR": 8, "RBI": 38, "SB": 7, "AVG": 0.229, "ADP": 747.2, "avgValue": -4.3, "keeperCost": null}, {"name": "Triston Casas", "mlbTeam": "BOS", "type": "hitter", "PA": 231, "HR": 10, "RBI": 35, "SB": 0, "AVG": 0.237, "ADP": 747.2, "avgValue": -6.3, "keeperCost": null}, {"name": "J.P. Crawford", "mlbTeam": "SEA", "type": "hitter", "PA": 563, "HR": 10, "RBI": 52, "SB": 5, "AVG": 0.239, "ADP": 747.2, "avgValue": 2.8, "keeperCost": null}, {"name": "Austin Martin", "mlbTeam": "MIN", "type": "hitter", "PA": 327, "HR": 3, "RBI": 27, "SB": 12, "AVG": 0.255, "ADP": 747.2, "avgValue": -1.4, "keeperCost": null}, {"name": "Yo\u00e1n Moncada", "mlbTeam": "LAA", "type": "hitter", "PA": 357, "HR": 12, "RBI": 42, "SB": 1, "AVG": 0.237, "ADP": 747.2, "avgValue": -2.9, "keeperCost": null}, {"name": "Isiah Kiner-Falefa", "mlbTeam": "BOS", "type": "hitter", "PA": 272, "HR": 3, "RBI": 29, "SB": 10, "AVG": 0.25, "ADP": 747.2, "avgValue": -3.9, "keeperCost": null}, {"name": "Gavin Lux", "mlbTeam": "TBR", "type": "hitter", "PA": 430, "HR": 7, "RBI": 41, "SB": 3, "AVG": 0.256, "ADP": 747.2, "avgValue": 0.6, "keeperCost": null}, {"name": "Colby Thomas", "mlbTeam": "ATH", "type": "hitter", "PA": 337, "HR": 14, "RBI": 57, "SB": 6, "AVG": 0.241, "ADP": 747.2, "avgValue": 5.5, "keeperCost": null}, {"name": "Jacob Stallings", "mlbTeam": "BAL", "type": "hitter", "PA": 117, "HR": 4, "RBI": 18, "SB": 0, "AVG": 0.195, "ADP": 999.0, "avgValue": -8.0, "keeperCost": null}, {"name": "David Fry", "mlbTeam": "CLE", "type": "hitter", "PA": 230, "HR": 8, "RBI": 29, "SB": 2, "AVG": 0.219, "ADP": 999.0, "avgValue": -10.6, "keeperCost": null}, {"name": "Adam Frazier", "mlbTeam": "LAA", "type": "hitter", "PA": 269, "HR": 4, "RBI": 26, "SB": 5, "AVG": 0.23, "ADP": 999.0, "avgValue": -9.0, "keeperCost": null}, {"name": "Juan Yepez", "mlbTeam": "TOR", "type": "hitter", "PA": 156, "HR": 10, "RBI": 42, "SB": 1, "AVG": 0.24, "ADP": 999.0, "avgValue": -10.3, "keeperCost": null}, {"name": "Matthew Lugo", "mlbTeam": "LAA", "type": "hitter", "PA": 193, "HR": 10, "RBI": 46, "SB": 7, "AVG": 0.224, "ADP": 999.0, "avgValue": -8.8, "keeperCost": null}, {"name": "Patrick Wisdom", "mlbTeam": "SEA", "type": "hitter", "PA": 143, "HR": 17, "RBI": 47, "SB": 3, "AVG": 0.175, "ADP": 999.0, "avgValue": -14.5, "keeperCost": null}, {"name": "Connor Joe", "mlbTeam": "SEA", "type": "hitter", "PA": 136, "HR": 4, "RBI": 28, "SB": 4, "AVG": 0.217, "ADP": 999.0, "avgValue": -14.8, "keeperCost": null}, {"name": "Sebasti\u00e1n Rivero", "mlbTeam": "LAA", "type": "hitter", "PA": 109, "HR": 4, "RBI": 24, "SB": 1, "AVG": 0.2, "ADP": 999.0, "avgValue": -7.9, "keeperCost": null}, {"name": "Anthony Seigler", "mlbTeam": "BOS", "type": "hitter", "PA": 142, "HR": 6, "RBI": 34, "SB": 12, "AVG": 0.213, "ADP": 999.0, "avgValue": -13.7, "keeperCost": null}, {"name": "Tristan Peters", "mlbTeam": "CHW", "type": "hitter", "PA": 201, "HR": 8, "RBI": 44, "SB": 6, "AVG": 0.226, "ADP": 999.0, "avgValue": -10.8, "keeperCost": null}, {"name": "Jose Herrera", "mlbTeam": "TEX", "type": "hitter", "PA": 103, "HR": 2, "RBI": 15, "SB": 0, "AVG": 0.197, "ADP": 999.0, "avgValue": -9.5, "keeperCost": null}, {"name": "Trey Mancini", "mlbTeam": "LAA", "type": "hitter", "PA": 123, "HR": 9, "RBI": 35, "SB": 1, "AVG": 0.232, "ADP": 999.0, "avgValue": -12.3, "keeperCost": null}, {"name": "Chris Taylor", "mlbTeam": "LAA", "type": "hitter", "PA": 184, "HR": 5, "RBI": 20, "SB": 5, "AVG": 0.213, "ADP": 999.0, "avgValue": -12.7, "keeperCost": null}, {"name": "Andrew McCutchen", "mlbTeam": "TEX", "type": "hitter", "PA": 279, "HR": 9, "RBI": 32, "SB": 2, "AVG": 0.23, "ADP": 999.0, "avgValue": -9.3, "keeperCost": null}, {"name": "Tyler Wade", "mlbTeam": "TEX", "type": "hitter", "PA": 145, "HR": 2, "RBI": 18, "SB": 11, "AVG": 0.216, "ADP": 999.0, "avgValue": -14.1, "keeperCost": null}, {"name": "Randal Grichuk", "mlbTeam": "NYY", "type": "hitter", "PA": 205, "HR": 9, "RBI": 28, "SB": 1, "AVG": 0.24, "ADP": 999.0, "avgValue": -7.7, "keeperCost": null}, {"name": "Yanquiel Fern\u00e1ndez", "mlbTeam": "NYY", "type": "hitter", "PA": 189, "HR": 12, "RBI": 48, "SB": 0, "AVG": 0.248, "ADP": 999.0, "avgValue": -7.1, "keeperCost": null}, {"name": "Josh Kasevich", "mlbTeam": "TOR", "type": "hitter", "PA": 153, "HR": 2, "RBI": 30, "SB": 4, "AVG": 0.237, "ADP": 999.0, "avgValue": -13.4, "keeperCost": null}, {"name": "Eloy Jim\u00e9nez", "mlbTeam": "TOR", "type": "hitter", "PA": 150, "HR": 8, "RBI": 35, "SB": 1, "AVG": 0.242, "ADP": 999.0, "avgValue": -10.0, "keeperCost": null}, {"name": "Mark Canha", "mlbTeam": "TEX", "type": "hitter", "PA": 176, "HR": 5, "RBI": 24, "SB": 2, "AVG": 0.233, "ADP": 999.0, "avgValue": -12.1, "keeperCost": null}, {"name": "Dairon Blanco", "mlbTeam": "TEX", "type": "hitter", "PA": 120, "HR": 4, "RBI": 31, "SB": 28, "AVG": 0.24, "ADP": 999.0, "avgValue": -6.5, "keeperCost": null}, {"name": "Jeimer Candelario", "mlbTeam": "LAA", "type": "hitter", "PA": 224, "HR": 9, "RBI": 37, "SB": 2, "AVG": 0.201, "ADP": 999.0, "avgValue": -13.5, "keeperCost": null}, {"name": "Dom Nu\u00f1ez", "mlbTeam": "CLE", "type": "hitter", "PA": 103, "HR": 4, "RBI": 20, "SB": 1, "AVG": 0.168, "ADP": 999.0, "avgValue": -10.3, "keeperCost": null}, {"name": "Elias D\u00edaz", "mlbTeam": "KCR", "type": "hitter", "PA": 149, "HR": 6, "RBI": 26, "SB": 0, "AVG": 0.214, "ADP": 999.0, "avgValue": -4.9, "keeperCost": null}, {"name": "Cavan Biggio", "mlbTeam": "HOU", "type": "hitter", "PA": 135, "HR": 5, "RBI": 27, "SB": 3, "AVG": 0.211, "ADP": 999.0, "avgValue": -14.3, "keeperCost": null}, {"name": "Jhonkensy Noel", "mlbTeam": "BAL", "type": "hitter", "PA": 192, "HR": 19, "RBI": 61, "SB": 1, "AVG": 0.221, "ADP": 999.0, "avgValue": -5.9, "keeperCost": null}, {"name": "Tim Elko", "mlbTeam": "CHW", "type": "hitter", "PA": 188, "HR": 16, "RBI": 61, "SB": 2, "AVG": 0.233, "ADP": 999.0, "avgValue": -7.8, "keeperCost": null}, {"name": "Drew Romo", "mlbTeam": "CHW", "type": "hitter", "PA": 131, "HR": 6, "RBI": 34, "SB": 3, "AVG": 0.219, "ADP": 999.0, "avgValue": -4.6, "keeperCost": null}, {"name": "Orlando Arcia", "mlbTeam": "MIN", "type": "hitter", "PA": 224, "HR": 7, "RBI": 29, "SB": 1, "AVG": 0.222, "ADP": 999.0, "avgValue": -11.4, "keeperCost": null}, {"name": "Jarred Kelenic", "mlbTeam": "CHW", "type": "hitter", "PA": 217, "HR": 9, "RBI": 35, "SB": 7, "AVG": 0.225, "ADP": 999.0, "avgValue": -8.3, "keeperCost": null}, {"name": "Jason Delay", "mlbTeam": "BOS", "type": "hitter", "PA": 90, "HR": 1, "RBI": 21, "SB": 1, "AVG": 0.218, "ADP": 999.0, "avgValue": -7.8, "keeperCost": null}, {"name": "Jack Winkler", "mlbTeam": "HOU", "type": "hitter", "PA": 144, "HR": 6, "RBI": 38, "SB": 15, "AVG": 0.199, "ADP": 999.0, "avgValue": -13.1, "keeperCost": null}, {"name": "Jahmai Jones", "mlbTeam": "DET", "type": "hitter", "PA": 212, "HR": 8, "RBI": 36, "SB": 5, "AVG": 0.246, "ADP": 999.0, "avgValue": -3.7, "keeperCost": null}, {"name": "Leody Taveras", "mlbTeam": "BAL", "type": "hitter", "PA": 250, "HR": 11, "RBI": 44, "SB": 18, "AVG": 0.252, "ADP": 999.0, "avgValue": 1.6, "keeperCost": null}, {"name": "Kevin McGonigle", "mlbTeam": "DET", "type": "hitter", "PA": 432, "HR": 13, "RBI": 49, "SB": 9, "AVG": 0.255, "ADP": 999.0, "avgValue": 10.6, "keeperCost": null}, {"name": "Carter Jensen", "mlbTeam": "KCR", "type": "hitter", "PA": 425, "HR": 14, "RBI": 54, "SB": 5, "AVG": 0.242, "ADP": 999.0, "avgValue": 14.9, "keeperCost": 2}, {"name": "Kazuma Okamoto", "mlbTeam": "TOR", "type": "hitter", "PA": 511, "HR": 23, "RBI": 74, "SB": 2, "AVG": 0.245, "ADP": 999.0, "avgValue": 15.8, "keeperCost": null}, {"name": "Daniel Schneemann", "mlbTeam": "CLE", "type": "hitter", "PA": 273, "HR": 8, "RBI": 31, "SB": 6, "AVG": 0.22, "ADP": 999.0, "avgValue": -6.3, "keeperCost": null}, {"name": "Mickey Gasper", "mlbTeam": "BOS", "type": "hitter", "PA": 129, "HR": 6, "RBI": 31, "SB": 3, "AVG": 0.236, "ADP": 999.0, "avgValue": -2.8, "keeperCost": null}, {"name": "Leo Jim\u00e9nez", "mlbTeam": "TOR", "type": "hitter", "PA": 199, "HR": 5, "RBI": 29, "SB": 2, "AVG": 0.23, "ADP": 999.0, "avgValue": -10.0, "keeperCost": null}, {"name": "Brandon Valenzuela", "mlbTeam": "TOR", "type": "hitter", "PA": 164, "HR": 11, "RBI": 45, "SB": 2, "AVG": 0.205, "ADP": 999.0, "avgValue": -3.6, "keeperCost": null}, {"name": "Jose Siri", "mlbTeam": "LAA", "type": "hitter", "PA": 153, "HR": 11, "RBI": 36, "SB": 10, "AVG": 0.2, "ADP": 999.0, "avgValue": -10.1, "keeperCost": null}, {"name": "Drew Waters", "mlbTeam": "KCR", "type": "hitter", "PA": 177, "HR": 8, "RBI": 39, "SB": 10, "AVG": 0.225, "ADP": 999.0, "avgValue": -9.9, "keeperCost": null}, {"name": "Alex Jackson", "mlbTeam": "MIN", "type": "hitter", "PA": 128, "HR": 8, "RBI": 24, "SB": 1, "AVG": 0.207, "ADP": 999.0, "avgValue": -4.5, "keeperCost": null}, {"name": "Ryan Bliss", "mlbTeam": "SEA", "type": "hitter", "PA": 222, "HR": 7, "RBI": 40, "SB": 21, "AVG": 0.213, "ADP": 999.0, "avgValue": -4.7, "keeperCost": null}, {"name": "Taylor Trammell", "mlbTeam": "HOU", "type": "hitter", "PA": 141, "HR": 11, "RBI": 36, "SB": 8, "AVG": 0.22, "ADP": 999.0, "avgValue": -9.5, "keeperCost": null}, {"name": "Curtis Mead", "mlbTeam": "CHW", "type": "hitter", "PA": 194, "HR": 7, "RBI": 34, "SB": 5, "AVG": 0.245, "ADP": 999.0, "avgValue": -9.2, "keeperCost": null}, {"name": "Myles Straw", "mlbTeam": "TOR", "type": "hitter", "PA": 242, "HR": 3, "RBI": 23, "SB": 11, "AVG": 0.236, "ADP": 999.0, "avgValue": -8.1, "keeperCost": null}, {"name": "Rhylan Thomas", "mlbTeam": "SEA", "type": "hitter", "PA": 199, "HR": 4, "RBI": 46, "SB": 16, "AVG": 0.26, "ADP": 999.0, "avgValue": -6.3, "keeperCost": null}, {"name": "Kyle Isbel", "mlbTeam": "KCR", "type": "hitter", "PA": 407, "HR": 7, "RBI": 37, "SB": 8, "AVG": 0.237, "ADP": 999.0, "avgValue": -2.2, "keeperCost": null}, {"name": "Luis V\u00e1zquez", "mlbTeam": "BAL", "type": "hitter", "PA": 144, "HR": 8, "RBI": 37, "SB": 4, "AVG": 0.235, "ADP": 999.0, "avgValue": -10.1, "keeperCost": null}, {"name": "Nelson Rada", "mlbTeam": "LAA", "type": "hitter", "PA": 248, "HR": 3, "RBI": 43, "SB": 25, "AVG": 0.244, "ADP": 999.0, "avgValue": -3.8, "keeperCost": null}, {"name": "Alejandro Osuna", "mlbTeam": "TEX", "type": "hitter", "PA": 186, "HR": 6, "RBI": 36, "SB": 10, "AVG": 0.242, "ADP": 999.0, "avgValue": -7.5, "keeperCost": null}, {"name": "Miles Mastrobuoni", "mlbTeam": "SEA", "type": "hitter", "PA": 145, "HR": 2, "RBI": 23, "SB": 10, "AVG": 0.234, "ADP": 999.0, "avgValue": -13.6, "keeperCost": null}, {"name": "Nick Sogard", "mlbTeam": "BOS", "type": "hitter", "PA": 211, "HR": 4, "RBI": 36, "SB": 9, "AVG": 0.245, "ADP": 999.0, "avgValue": -7.7, "keeperCost": null}, {"name": "Vaughn Grissom", "mlbTeam": "LAA", "type": "hitter", "PA": 289, "HR": 7, "RBI": 35, "SB": 6, "AVG": 0.249, "ADP": 999.0, "avgValue": -2.0, "keeperCost": null}, {"name": "Willie MacIver", "mlbTeam": "TEX", "type": "hitter", "PA": 135, "HR": 6, "RBI": 31, "SB": 6, "AVG": 0.226, "ADP": 999.0, "avgValue": -2.7, "keeperCost": null}, {"name": "Nick Madrigal", "mlbTeam": "LAA", "type": "hitter", "PA": 139, "HR": 1, "RBI": 20, "SB": 5, "AVG": 0.259, "ADP": 999.0, "avgValue": -11.3, "keeperCost": null}, {"name": "Justyn-Henry Malloy", "mlbTeam": "TBR", "type": "hitter", "PA": 261, "HR": 10, "RBI": 46, "SB": 2, "AVG": 0.244, "ADP": 999.0, "avgValue": -3.4, "keeperCost": null}, {"name": "Andy Ib\u00e1\u00f1ez", "mlbTeam": "ATH", "type": "hitter", "PA": 237, "HR": 7, "RBI": 31, "SB": 4, "AVG": 0.244, "ADP": 999.0, "avgValue": -6.8, "keeperCost": null}, {"name": "Gabriel Gonzalez", "mlbTeam": "MIN", "type": "hitter", "PA": 210, "HR": 8, "RBI": 55, "SB": 4, "AVG": 0.269, "ADP": 999.0, "avgValue": -3.4, "keeperCost": null}, {"name": "Jonatan Clase", "mlbTeam": "TOR", "type": "hitter", "PA": 198, "HR": 11, "RBI": 51, "SB": 25, "AVG": 0.223, "ADP": 999.0, "avgValue": -4.3, "keeperCost": null}, {"name": "Kameron Misner", "mlbTeam": "KCR", "type": "hitter", "PA": 185, "HR": 9, "RBI": 38, "SB": 13, "AVG": 0.209, "ADP": 999.0, "avgValue": -9.7, "keeperCost": null}, {"name": "Vinny Capra", "mlbTeam": "BOS", "type": "hitter", "PA": 122, "HR": 5, "RBI": 33, "SB": 6, "AVG": 0.243, "ADP": 999.0, "avgValue": -13.5, "keeperCost": null}, {"name": "Johnathan Rodr\u00edguez", "mlbTeam": "CLE", "type": "hitter", "PA": 255, "HR": 12, "RBI": 48, "SB": 2, "AVG": 0.248, "ADP": 999.0, "avgValue": -1.9, "keeperCost": null}, {"name": "Danny Jansen", "mlbTeam": "TEX", "type": "hitter", "PA": 320, "HR": 12, "RBI": 37, "SB": 1, "AVG": 0.21, "ADP": 999.0, "avgValue": 2.3, "keeperCost": null}, {"name": "Sam Huff", "mlbTeam": "BAL", "type": "hitter", "PA": 122, "HR": 10, "RBI": 36, "SB": 0, "AVG": 0.219, "ADP": 999.0, "avgValue": -4.0, "keeperCost": null}, {"name": "Alan Roden", "mlbTeam": "MIN", "type": "hitter", "PA": 273, "HR": 5, "RBI": 34, "SB": 5, "AVG": 0.256, "ADP": 999.0, "avgValue": -3.4, "keeperCost": null}, {"name": "Michael Arroyo", "mlbTeam": "SEA", "type": "hitter", "PA": 205, "HR": 13, "RBI": 75, "SB": 8, "AVG": 0.21, "ADP": 999.0, "avgValue": -6.8, "keeperCost": null}, {"name": "Nolan Jones", "mlbTeam": "CLE", "type": "hitter", "PA": 223, "HR": 8, "RBI": 35, "SB": 7, "AVG": 0.238, "ADP": 999.0, "avgValue": -6.0, "keeperCost": null}, {"name": "CJ Kayfus", "mlbTeam": "CLE", "type": "hitter", "PA": 333, "HR": 10, "RBI": 46, "SB": 4, "AVG": 0.242, "ADP": 999.0, "avgValue": 0.2, "keeperCost": null}, {"name": "Ryan Vilade", "mlbTeam": "TBR", "type": "hitter", "PA": 262, "HR": 8, "RBI": 40, "SB": 6, "AVG": 0.242, "ADP": 999.0, "avgValue": -3.9, "keeperCost": null}, {"name": "Jeremiah Jackson", "mlbTeam": "BAL", "type": "hitter", "PA": 311, "HR": 13, "RBI": 48, "SB": 6, "AVG": 0.241, "ADP": 999.0, "avgValue": 2.1, "keeperCost": null}, {"name": "J.C. Escarra", "mlbTeam": "NYY", "type": "hitter", "PA": 209, "HR": 5, "RBI": 26, "SB": 2, "AVG": 0.228, "ADP": 999.0, "avgValue": -1.5, "keeperCost": null}, {"name": "Emmanuel Rodriguez", "mlbTeam": "MIN", "type": "hitter", "PA": 147, "HR": 6, "RBI": 27, "SB": 6, "AVG": 0.221, "ADP": 999.0, "avgValue": -12.2, "keeperCost": 3}, {"name": "Spencer Jones", "mlbTeam": "NYY", "type": "hitter", "PA": 205, "HR": 19, "RBI": 66, "SB": 15, "AVG": 0.227, "ADP": 999.0, "avgValue": -0.9, "keeperCost": null}, {"name": "Brett Harris", "mlbTeam": "ATH", "type": "hitter", "PA": 218, "HR": 7, "RBI": 35, "SB": 4, "AVG": 0.235, "ADP": 999.0, "avgValue": -8.9, "keeperCost": null}, {"name": "Brayan Rocchio", "mlbTeam": "CLE", "type": "hitter", "PA": 474, "HR": 9, "RBI": 46, "SB": 12, "AVG": 0.236, "ADP": 999.0, "avgValue": 4.0, "keeperCost": null}, {"name": "Carlos Cortes", "mlbTeam": "ATH", "type": "hitter", "PA": 221, "HR": 9, "RBI": 35, "SB": 1, "AVG": 0.236, "ADP": 999.0, "avgValue": -7.0, "keeperCost": null}, {"name": "Nick Fortes", "mlbTeam": "TBR", "type": "hitter", "PA": 286, "HR": 7, "RBI": 28, "SB": 2, "AVG": 0.224, "ADP": 999.0, "avgValue": -0.0, "keeperCost": null}, {"name": "Thairo Estrada", "mlbTeam": "BAL", "type": "hitter", "PA": 196, "HR": 7, "RBI": 35, "SB": 6, "AVG": 0.26, "ADP": 999.0, "avgValue": -3.6, "keeperCost": null}, {"name": "John Rave", "mlbTeam": "KCR", "type": "hitter", "PA": 233, "HR": 8, "RBI": 39, "SB": 11, "AVG": 0.227, "ADP": 999.0, "avgValue": -6.1, "keeperCost": null}, {"name": "Tyler Tolbert", "mlbTeam": "KCR", "type": "hitter", "PA": 234, "HR": 4, "RBI": 29, "SB": 25, "AVG": 0.223, "ADP": 999.0, "avgValue": -3.4, "keeperCost": null}, {"name": "Joc Pederson", "mlbTeam": "TEX", "type": "hitter", "PA": 373, "HR": 16, "RBI": 47, "SB": 3, "AVG": 0.233, "ADP": 999.0, "avgValue": 0.5, "keeperCost": null}, {"name": "Justin Foscue", "mlbTeam": "TEX", "type": "hitter", "PA": 181, "HR": 10, "RBI": 46, "SB": 4, "AVG": 0.224, "ADP": 999.0, "avgValue": -11.2, "keeperCost": null}, {"name": "Dustin Harris", "mlbTeam": "CHW", "type": "hitter", "PA": 188, "HR": 10, "RBI": 49, "SB": 20, "AVG": 0.239, "ADP": 999.0, "avgValue": -4.9, "keeperCost": null}, {"name": "Paul DeJong", "mlbTeam": "NYY", "type": "hitter", "PA": 165, "HR": 11, "RBI": 37, "SB": 3, "AVG": 0.204, "ADP": 999.0, "avgValue": -12.2, "keeperCost": null}, {"name": "Leo De Vries", "mlbTeam": "ATH", "type": "hitter", "PA": 200, "HR": 12, "RBI": 55, "SB": 5, "AVG": 0.222, "ADP": 999.0, "avgValue": -8.0, "keeperCost": null}, {"name": "Tanner Murray", "mlbTeam": "CHW", "type": "hitter", "PA": 211, "HR": 8, "RBI": 43, "SB": 2, "AVG": 0.233, "ADP": 999.0, "avgValue": -8.9, "keeperCost": null}, {"name": "Austin Hedges", "mlbTeam": "CLE", "type": "hitter", "PA": 148, "HR": 4, "RBI": 13, "SB": 1, "AVG": 0.189, "ADP": 999.0, "avgValue": -8.0, "keeperCost": null}, {"name": "Derek Hill", "mlbTeam": "CHW", "type": "hitter", "PA": 190, "HR": 6, "RBI": 25, "SB": 8, "AVG": 0.234, "ADP": 999.0, "avgValue": -7.6, "keeperCost": null}, {"name": "C\u00e9sar Salazar", "mlbTeam": "HOU", "type": "hitter", "PA": 165, "HR": 4, "RBI": 23, "SB": 1, "AVG": 0.209, "ADP": 999.0, "avgValue": -4.8, "keeperCost": null}, {"name": "Hunter Feduccia", "mlbTeam": "TBR", "type": "hitter", "PA": 289, "HR": 6, "RBI": 29, "SB": 1, "AVG": 0.221, "ADP": 999.0, "avgValue": -1.5, "keeperCost": null}, {"name": "Trei Cruz", "mlbTeam": "DET", "type": "hitter", "PA": 194, "HR": 10, "RBI": 50, "SB": 7, "AVG": 0.223, "ADP": 999.0, "avgValue": -9.0, "keeperCost": null}, {"name": "Tyler Heineman", "mlbTeam": "TOR", "type": "hitter", "PA": 143, "HR": 3, "RBI": 14, "SB": 2, "AVG": 0.219, "ADP": 999.0, "avgValue": -5.3, "keeperCost": null}, {"name": "Everson Pereira", "mlbTeam": "CHW", "type": "hitter", "PA": 273, "HR": 12, "RBI": 36, "SB": 6, "AVG": 0.227, "ADP": 999.0, "avgValue": -2.9, "keeperCost": null}, {"name": "Ryan Mountcastle", "mlbTeam": "BAL", "type": "hitter", "PA": 265, "HR": 12, "RBI": 43, "SB": 2, "AVG": 0.258, "ADP": 999.0, "avgValue": -0.6, "keeperCost": null}, {"name": "Jonah Bride", "mlbTeam": "TEX", "type": "hitter", "PA": 173, "HR": 6, "RBI": 34, "SB": 1, "AVG": 0.215, "ADP": 999.0, "avgValue": -15.3, "keeperCost": null}, {"name": "Kyle Higashioka", "mlbTeam": "TEX", "type": "hitter", "PA": 245, "HR": 9, "RBI": 30, "SB": 2, "AVG": 0.222, "ADP": 999.0, "avgValue": 1.8, "keeperCost": null}, {"name": "Nick Allen", "mlbTeam": "HOU", "type": "hitter", "PA": 240, "HR": 3, "RBI": 26, "SB": 7, "AVG": 0.229, "ADP": 999.0, "avgValue": -10.7, "keeperCost": null}, {"name": "Juan Brito", "mlbTeam": "CLE", "type": "hitter", "PA": 255, "HR": 9, "RBI": 42, "SB": 5, "AVG": 0.227, "ADP": 999.0, "avgValue": -5.9, "keeperCost": null}, {"name": "Tom\u00e1s Nido", "mlbTeam": "DET", "type": "hitter", "PA": 96, "HR": 5, "RBI": 20, "SB": 0, "AVG": 0.234, "ADP": 999.0, "avgValue": -5.3, "keeperCost": null}, {"name": "Wade Meckler", "mlbTeam": "LAA", "type": "hitter", "PA": 161, "HR": 4, "RBI": 34, "SB": 6, "AVG": 0.263, "ADP": 999.0, "avgValue": -9.3, "keeperCost": null}, {"name": "Bryce Teodosio", "mlbTeam": "LAA", "type": "hitter", "PA": 263, "HR": 3, "RBI": 25, "SB": 13, "AVG": 0.215, "ADP": 999.0, "avgValue": -8.3, "keeperCost": null}, {"name": "Jhonny Pereda", "mlbTeam": "SEA", "type": "hitter", "PA": 110, "HR": 3, "RBI": 20, "SB": 0, "AVG": 0.229, "ADP": 999.0, "avgValue": -6.6, "keeperCost": null}, {"name": "Gio Urshela", "mlbTeam": "MIN", "type": "hitter", "PA": 169, "HR": 4, "RBI": 26, "SB": 0, "AVG": 0.258, "ADP": 999.0, "avgValue": -11.6, "keeperCost": null}, {"name": "Tre' Morgan", "mlbTeam": "TBR", "type": "hitter", "PA": 162, "HR": 5, "RBI": 35, "SB": 4, "AVG": 0.252, "ADP": 999.0, "avgValue": -11.1, "keeperCost": null}, {"name": "Gustavo Campero", "mlbTeam": "LAA", "type": "hitter", "PA": 134, "HR": 7, "RBI": 39, "SB": 13, "AVG": 0.248, "ADP": 999.0, "avgValue": -7.2, "keeperCost": null}, {"name": "Michael Helman", "mlbTeam": "TEX", "type": "hitter", "PA": 190, "HR": 7, "RBI": 32, "SB": 9, "AVG": 0.213, "ADP": 999.0, "avgValue": -9.9, "keeperCost": null}, {"name": "Max Schuemann", "mlbTeam": "NYY", "type": "hitter", "PA": 169, "HR": 5, "RBI": 32, "SB": 9, "AVG": 0.234, "ADP": 999.0, "avgValue": -9.2, "keeperCost": null}, {"name": "Oswald Peraza", "mlbTeam": "LAA", "type": "hitter", "PA": 288, "HR": 8, "RBI": 29, "SB": 11, "AVG": 0.217, "ADP": 999.0, "avgValue": -6.7, "keeperCost": null}, {"name": "Weston Wilson", "mlbTeam": "BAL", "type": "hitter", "PA": 145, "HR": 13, "RBI": 40, "SB": 9, "AVG": 0.222, "ADP": 999.0, "avgValue": -8.9, "keeperCost": null}, {"name": "Kyren Paris", "mlbTeam": "LAA", "type": "hitter", "PA": 171, "HR": 9, "RBI": 36, "SB": 15, "AVG": 0.205, "ADP": 999.0, "avgValue": -8.9, "keeperCost": null}, {"name": "Heston Kjerstad", "mlbTeam": "BAL", "type": "hitter", "PA": 170, "HR": 11, "RBI": 42, "SB": 2, "AVG": 0.239, "ADP": 999.0, "avgValue": -7.9, "keeperCost": null}, {"name": "Christian V\u00e1zquez", "mlbTeam": "HOU", "type": "hitter", "PA": 154, "HR": 3, "RBI": 17, "SB": 1, "AVG": 0.225, "ADP": 999.0, "avgValue": -5.1, "keeperCost": null}, {"name": "Wenceel P\u00e9rez", "mlbTeam": "DET", "type": "hitter", "PA": 412, "HR": 11, "RBI": 46, "SB": 10, "AVG": 0.237, "ADP": 999.0, "avgValue": 4.2, "keeperCost": 1}, {"name": "Nick Loftin", "mlbTeam": "KCR", "type": "hitter", "PA": 221, "HR": 6, "RBI": 33, "SB": 6, "AVG": 0.239, "ADP": 999.0, "avgValue": -7.7, "keeperCost": null}, {"name": "Michael Massey", "mlbTeam": "KCR", "type": "hitter", "PA": 309, "HR": 9, "RBI": 37, "SB": 2, "AVG": 0.244, "ADP": 999.0, "avgValue": -1.6, "keeperCost": null}, {"name": "Andruw Monasterio", "mlbTeam": "BOS", "type": "hitter", "PA": 192, "HR": 6, "RBI": 27, "SB": 7, "AVG": 0.24, "ADP": 999.0, "avgValue": -6.8, "keeperCost": null}, {"name": "Oliver Dunn", "mlbTeam": "CHW", "type": "hitter", "PA": 162, "HR": 8, "RBI": 44, "SB": 12, "AVG": 0.203, "ADP": 999.0, "avgValue": -14.1, "keeperCost": null}, {"name": "Angel Mart\u00ednez", "mlbTeam": "CLE", "type": "hitter", "PA": 333, "HR": 8, "RBI": 39, "SB": 6, "AVG": 0.233, "ADP": 999.0, "avgValue": -2.5, "keeperCost": null}, {"name": "Travis d'Arnaud", "mlbTeam": "LAA", "type": "hitter", "PA": 218, "HR": 7, "RBI": 25, "SB": 0, "AVG": 0.218, "ADP": 999.0, "avgValue": -1.6, "keeperCost": null}, {"name": "Junior Perez", "mlbTeam": "ATH", "type": "hitter", "PA": 212, "HR": 13, "RBI": 56, "SB": 16, "AVG": 0.21, "ADP": 999.0, "avgValue": -6.4, "keeperCost": null}, {"name": "Matt Vierling", "mlbTeam": "DET", "type": "hitter", "PA": 317, "HR": 8, "RBI": 36, "SB": 4, "AVG": 0.245, "ADP": 999.0, "avgValue": -2.4, "keeperCost": null}, {"name": "Trey Sweeney", "mlbTeam": "DET", "type": "hitter", "PA": 196, "HR": 11, "RBI": 45, "SB": 8, "AVG": 0.225, "ADP": 999.0, "avgValue": -7.0, "keeperCost": null}, {"name": "Jake Rogers", "mlbTeam": "DET", "type": "hitter", "PA": 222, "HR": 7, "RBI": 27, "SB": 1, "AVG": 0.212, "ADP": 999.0, "avgValue": -1.3, "keeperCost": null}, {"name": "Nate Eaton", "mlbTeam": "BOS", "type": "hitter", "PA": 202, "HR": 8, "RBI": 42, "SB": 14, "AVG": 0.241, "ADP": 999.0, "avgValue": -4.1, "keeperCost": null}, {"name": "Dom Keegan", "mlbTeam": "TBR", "type": "hitter", "PA": 178, "HR": 8, "RBI": 36, "SB": 0, "AVG": 0.232, "ADP": 999.0, "avgValue": -1.0, "keeperCost": null}, {"name": "James Outman", "mlbTeam": "MIN", "type": "hitter", "PA": 303, "HR": 13, "RBI": 40, "SB": 9, "AVG": 0.214, "ADP": 999.0, "avgValue": -3.7, "keeperCost": null}, {"name": "Joey Loperfido", "mlbTeam": "HOU", "type": "hitter", "PA": 388, "HR": 11, "RBI": 46, "SB": 8, "AVG": 0.236, "ADP": 999.0, "avgValue": 2.6, "keeperCost": null}, {"name": "Cole Young", "mlbTeam": "SEA", "type": "hitter", "PA": 404, "HR": 8, "RBI": 44, "SB": 6, "AVG": 0.235, "ADP": 999.0, "avgValue": -0.8, "keeperCost": null}, {"name": "RJ Schreck", "mlbTeam": "TOR", "type": "hitter", "PA": 153, "HR": 16, "RBI": 56, "SB": 4, "AVG": 0.217, "ADP": 999.0, "avgValue": -8.4, "keeperCost": null}, {"name": "Travis Bazzana", "mlbTeam": "CLE", "type": "hitter", "PA": 276, "HR": 7, "RBI": 34, "SB": 5, "AVG": 0.217, "ADP": 999.0, "avgValue": -7.3, "keeperCost": 1}, {"name": "Leo Rivas", "mlbTeam": "SEA", "type": "hitter", "PA": 239, "HR": 4, "RBI": 25, "SB": 13, "AVG": 0.216, "ADP": 999.0, "avgValue": -7.8, "keeperCost": null}, {"name": "Nathan Lukes", "mlbTeam": "TOR", "type": "hitter", "PA": 320, "HR": 7, "RBI": 36, "SB": 3, "AVG": 0.264, "ADP": 999.0, "avgValue": 0.4, "keeperCost": 1}, {"name": "Darell Hernaiz", "mlbTeam": "ATH", "type": "hitter", "PA": 308, "HR": 5, "RBI": 44, "SB": 8, "AVG": 0.261, "ADP": 999.0, "avgValue": -1.8, "keeperCost": null}, {"name": "Ben Williamson", "mlbTeam": "TBR", "type": "hitter", "PA": 325, "HR": 4, "RBI": 36, "SB": 8, "AVG": 0.249, "ADP": 999.0, "avgValue": -5.0, "keeperCost": null}, {"name": "Brice Matthews", "mlbTeam": "HOU", "type": "hitter", "PA": 214, "HR": 14, "RBI": 51, "SB": 19, "AVG": 0.222, "ADP": 999.0, "avgValue": -0.8, "keeperCost": 1}, {"name": "Munetaka Murakami", "mlbTeam": "CHW", "type": "hitter", "PA": 545, "HR": 29, "RBI": 78, "SB": 9, "AVG": 0.223, "ADP": 999.0, "avgValue": 17.4, "keeperCost": null}, {"name": "Joey Meneses", "mlbTeam": "ATH", "type": "hitter", "PA": 194, "HR": 9, "RBI": 50, "SB": 1, "AVG": 0.258, "ADP": 999.0, "avgValue": -6.7, "keeperCost": null}, {"name": "Connor Wong", "mlbTeam": "BOS", "type": "hitter", "PA": 267, "HR": 6, "RBI": 28, "SB": 4, "AVG": 0.241, "ADP": 999.0, "avgValue": 3.7, "keeperCost": null}, {"name": "Taylor Walls", "mlbTeam": "TBR", "type": "hitter", "PA": 297, "HR": 5, "RBI": 27, "SB": 13, "AVG": 0.214, "ADP": 999.0, "avgValue": -5.6, "keeperCost": null}, {"name": "Mitch Garver", "mlbTeam": "SEA", "type": "hitter", "PA": 164, "HR": 8, "RBI": 26, "SB": 1, "AVG": 0.198, "ADP": 999.0, "avgValue": -4.1, "keeperCost": null}, {"name": "Matt Thaiss", "mlbTeam": "BOS", "type": "hitter", "PA": 110, "HR": 4, "RBI": 22, "SB": 2, "AVG": 0.222, "ADP": 999.0, "avgValue": -5.6, "keeperCost": null}, {"name": "Amed Rosario", "mlbTeam": "NYY", "type": "hitter", "PA": 290, "HR": 6, "RBI": 34, "SB": 6, "AVG": 0.26, "ADP": 999.0, "avgValue": -1.9, "keeperCost": null}, {"name": "Victor Mesa Jr.", "mlbTeam": "TBR", "type": "hitter", "PA": 157, "HR": 8, "RBI": 39, "SB": 4, "AVG": 0.229, "ADP": 999.0, "avgValue": -10.9, "keeperCost": null}, {"name": "Jos\u00e9 Barrero", "mlbTeam": "BAL", "type": "hitter", "PA": 130, "HR": 13, "RBI": 45, "SB": 10, "AVG": 0.206, "ADP": 999.0, "avgValue": -10.3, "keeperCost": null}, {"name": "Bryan Ramos", "mlbTeam": "BAL", "type": "hitter", "PA": 184, "HR": 11, "RBI": 50, "SB": 5, "AVG": 0.212, "ADP": 999.0, "avgValue": -11.1, "keeperCost": null}, {"name": "Maverick Handley", "mlbTeam": "BAL", "type": "hitter", "PA": 101, "HR": 3, "RBI": 22, "SB": 3, "AVG": 0.202, "ADP": 999.0, "avgValue": -7.7, "keeperCost": null}, {"name": "Tristan Gray", "mlbTeam": "MIN", "type": "hitter", "PA": 191, "HR": 9, "RBI": 38, "SB": 1, "AVG": 0.22, "ADP": 999.0, "avgValue": -10.1, "keeperCost": null}, {"name": "Oswaldo Cabrera", "mlbTeam": "NYY", "type": "hitter", "PA": 204, "HR": 5, "RBI": 23, "SB": 4, "AVG": 0.23, "ADP": 999.0, "avgValue": -11.2, "keeperCost": null}, {"name": "Eric Wagaman", "mlbTeam": "MIN", "type": "hitter", "PA": 240, "HR": 8, "RBI": 40, "SB": 4, "AVG": 0.258, "ADP": 999.0, "avgValue": -3.2, "keeperCost": null}, {"name": "Kevin Newman", "mlbTeam": "KCR", "type": "hitter", "PA": 114, "HR": 3, "RBI": 23, "SB": 4, "AVG": 0.256, "ADP": 999.0, "avgValue": -13.9, "keeperCost": null}, {"name": "Braden Montgomery", "mlbTeam": "CHW", "type": "hitter", "PA": 260, "HR": 8, "RBI": 45, "SB": 5, "AVG": 0.23, "ADP": 999.0, "avgValue": -6.6, "keeperCost": null}, {"name": "Sam Haggerty", "mlbTeam": "TEX", "type": "hitter", "PA": 237, "HR": 3, "RBI": 21, "SB": 13, "AVG": 0.245, "ADP": 999.0, "avgValue": -4.0, "keeperCost": null}, {"name": "Shane McGuire", "mlbTeam": "ATH", "type": "hitter", "PA": 135, "HR": 4, "RBI": 28, "SB": 3, "AVG": 0.213, "ADP": 999.0, "avgValue": -6.3, "keeperCost": null}, {"name": "Denzer Guzman", "mlbTeam": "LAA", "type": "hitter", "PA": 212, "HR": 12, "RBI": 56, "SB": 7, "AVG": 0.219, "ADP": 999.0, "avgValue": -8.5, "keeperCost": null}, {"name": "Jonny DeLuca", "mlbTeam": "TBR", "type": "hitter", "PA": 284, "HR": 7, "RBI": 30, "SB": 9, "AVG": 0.232, "ADP": 999.0, "avgValue": -3.5, "keeperCost": 3}, {"name": "Jorbit Vivas", "mlbTeam": "NYY", "type": "hitter", "PA": 193, "HR": 6, "RBI": 47, "SB": 8, "AVG": 0.219, "ADP": 999.0, "avgValue": -11.1, "keeperCost": null}, {"name": "Brendan Rodgers", "mlbTeam": "BOS", "type": "hitter", "PA": 172, "HR": 6, "RBI": 31, "SB": 0, "AVG": 0.232, "ADP": 999.0, "avgValue": -11.1, "keeperCost": null}, {"name": "Romy Gonzalez", "mlbTeam": "BOS", "type": "hitter", "PA": 260, "HR": 8, "RBI": 35, "SB": 7, "AVG": 0.267, "ADP": 999.0, "avgValue": 3.6, "keeperCost": null}, {"name": "Walker Jenkins", "mlbTeam": "MIN", "type": "hitter", "PA": 181, "HR": 6, "RBI": 33, "SB": 7, "AVG": 0.241, "ADP": 999.0, "avgValue": -8.5, "keeperCost": 11}, {"name": "Ryan Kreidler", "mlbTeam": "MIN", "type": "hitter", "PA": 194, "HR": 5, "RBI": 27, "SB": 8, "AVG": 0.196, "ADP": 999.0, "avgValue": -13.9, "keeperCost": null}, {"name": "Luke Raley", "mlbTeam": "SEA", "type": "hitter", "PA": 318, "HR": 11, "RBI": 37, "SB": 6, "AVG": 0.221, "ADP": 999.0, "avgValue": -3.2, "keeperCost": 1}, {"name": "Chad Wallach", "mlbTeam": "ATH", "type": "hitter", "PA": 93, "HR": 7, "RBI": 30, "SB": 0, "AVG": 0.211, "ADP": 999.0, "avgValue": -7.0, "keeperCost": null}, {"name": "Jake Fraley", "mlbTeam": "TBR", "type": "hitter", "PA": 339, "HR": 8, "RBI": 35, "SB": 11, "AVG": 0.24, "ADP": 999.0, "avgValue": 0.6, "keeperCost": null}, {"name": "Josh Rojas", "mlbTeam": "KCR", "type": "hitter", "PA": 158, "HR": 4, "RBI": 23, "SB": 7, "AVG": 0.227, "ADP": 999.0, "avgValue": -11.5, "keeperCost": null}, {"name": "LaMonte Wade Jr.", "mlbTeam": "CHW", "type": "hitter", "PA": 167, "HR": 7, "RBI": 25, "SB": 1, "AVG": 0.22, "ADP": 999.0, "avgValue": -13.3, "keeperCost": null}, {"name": "Korey Lee", "mlbTeam": "CHW", "type": "hitter", "PA": 200, "HR": 7, "RBI": 28, "SB": 4, "AVG": 0.22, "ADP": 999.0, "avgValue": -1.1, "keeperCost": null}, {"name": "Tsung-Che Cheng", "mlbTeam": "BOS", "type": "hitter", "PA": 172, "HR": 5, "RBI": 40, "SB": 12, "AVG": 0.215, "ADP": 999.0, "avgValue": -12.2, "keeperCost": null}, {"name": "Andrew Knizner", "mlbTeam": "SEA", "type": "hitter", "PA": 148, "HR": 2, "RBI": 17, "SB": 1, "AVG": 0.217, "ADP": 999.0, "avgValue": -6.1, "keeperCost": null}, {"name": "Zach Dezenzo", "mlbTeam": "HOU", "type": "hitter", "PA": 168, "HR": 7, "RBI": 24, "SB": 3, "AVG": 0.239, "ADP": 999.0, "avgValue": -8.9, "keeperCost": null}, {"name": "Marco Luciano", "mlbTeam": "NYY", "type": "hitter", "PA": 183, "HR": 15, "RBI": 57, "SB": 5, "AVG": 0.202, "ADP": 999.0, "avgValue": -10.2, "keeperCost": null}, {"name": "Niko Kavadas", "mlbTeam": "LAA", "type": "hitter", "PA": 184, "HR": 17, "RBI": 58, "SB": 1, "AVG": 0.2, "ADP": 999.0, "avgValue": -12.3, "keeperCost": null}, {"name": "Richie Palacios", "mlbTeam": "TBR", "type": "hitter", "PA": 241, "HR": 4, "RBI": 25, "SB": 9, "AVG": 0.229, "ADP": 999.0, "avgValue": -7.1, "keeperCost": null}, {"name": "Abraham Toro", "mlbTeam": "KCR", "type": "hitter", "PA": 173, "HR": 10, "RBI": 40, "SB": 4, "AVG": 0.238, "ADP": 999.0, "avgValue": -11.1, "keeperCost": null}, {"name": "Starling Marte", "mlbTeam": "KCR", "type": "hitter", "PA": 256, "HR": 6, "RBI": 28, "SB": 8, "AVG": 0.263, "ADP": 999.0, "avgValue": -2.7, "keeperCost": null}, {"name": "Stuart Fairchild", "mlbTeam": "CLE", "type": "hitter", "PA": 118, "HR": 5, "RBI": 22, "SB": 8, "AVG": 0.216, "ADP": 999.0, "avgValue": -13.0, "keeperCost": null}, {"name": "Austin Slater", "mlbTeam": "DET", "type": "hitter", "PA": 124, "HR": 4, "RBI": 18, "SB": 2, "AVG": 0.23, "ADP": 999.0, "avgValue": -13.5, "keeperCost": null}, {"name": "Cody Freeman", "mlbTeam": "TEX", "type": "hitter", "PA": 285, "HR": 9, "RBI": 41, "SB": 5, "AVG": 0.24, "ADP": 999.0, "avgValue": -2.9, "keeperCost": null}, {"name": "Austin Wynns", "mlbTeam": "ATH", "type": "hitter", "PA": 135, "HR": 3, "RBI": 15, "SB": 0, "AVG": 0.229, "ADP": 999.0, "avgValue": -4.4, "keeperCost": null}, {"name": "Jorge Alfaro", "mlbTeam": "KCR", "type": "hitter", "PA": 117, "HR": 8, "RBI": 33, "SB": 6, "AVG": 0.227, "ADP": 999.0, "avgValue": -2.1, "keeperCost": null}, {"name": "Rob Refsnyder", "mlbTeam": "SEA", "type": "hitter", "PA": 225, "HR": 7, "RBI": 26, "SB": 3, "AVG": 0.235, "ADP": 999.0, "avgValue": -7.3, "keeperCost": null}, {"name": "Eduardo Valencia", "mlbTeam": "DET", "type": "hitter", "PA": 143, "HR": 15, "RBI": 56, "SB": 0, "AVG": 0.241, "ADP": 999.0, "avgValue": 2.0, "keeperCost": null}, {"name": "Kahlil Watson", "mlbTeam": "CLE", "type": "hitter", "PA": 160, "HR": 13, "RBI": 48, "SB": 10, "AVG": 0.212, "ADP": 999.0, "avgValue": -8.5, "keeperCost": null}, {"name": "Blake Sabol", "mlbTeam": "TBR", "type": "hitter", "PA": 127, "HR": 8, "RBI": 37, "SB": 5, "AVG": 0.217, "ADP": 999.0, "avgValue": -3.2, "keeperCost": null}, {"name": "Ezequiel Duran", "mlbTeam": "TEX", "type": "hitter", "PA": 291, "HR": 6, "RBI": 29, "SB": 9, "AVG": 0.241, "ADP": 999.0, "avgValue": -2.4, "keeperCost": null}, {"name": "Chase DeLauter", "mlbTeam": "CLE", "type": "hitter", "PA": 368, "HR": 11, "RBI": 44, "SB": 3, "AVG": 0.246, "ADP": 999.0, "avgValue": -1.6, "keeperCost": null}, {"name": "Petey Halpin", "mlbTeam": "CLE", "type": "hitter", "PA": 210, "HR": 9, "RBI": 44, "SB": 8, "AVG": 0.219, "ADP": 999.0, "avgValue": -10.8, "keeperCost": null}, {"name": "Luke Maile", "mlbTeam": "KCR", "type": "hitter", "PA": 91, "HR": 2, "RBI": 11, "SB": 2, "AVG": 0.218, "ADP": 999.0, "avgValue": -6.9, "keeperCost": null}, {"name": "Max Anderson", "mlbTeam": "DET", "type": "hitter", "PA": 191, "HR": 15, "RBI": 68, "SB": 2, "AVG": 0.254, "ADP": 999.0, "avgValue": -2.8, "keeperCost": null}, {"name": "Colt Emerson", "mlbTeam": "SEA", "type": "hitter", "PA": 375, "HR": 7, "RBI": 45, "SB": 7, "AVG": 0.23, "ADP": 999.0, "avgValue": -2.8, "keeperCost": null}, {"name": "Parker Meadows", "mlbTeam": "DET", "type": "hitter", "PA": 419, "HR": 11, "RBI": 44, "SB": 12, "AVG": 0.228, "ADP": 999.0, "avgValue": 2.9, "keeperCost": null}, {"name": "Sam Antonacci", "mlbTeam": "CHW", "type": "hitter", "PA": 198, "HR": 4, "RBI": 52, "SB": 18, "AVG": 0.246, "ADP": 999.0, "avgValue": -4.1, "keeperCost": null}, {"name": "Shay Whitcomb", "mlbTeam": "HOU", "type": "hitter", "PA": 197, "HR": 18, "RBI": 61, "SB": 11, "AVG": 0.228, "ADP": 999.0, "avgValue": -2.2, "keeperCost": null}, {"name": "Zack Gelof", "mlbTeam": "ATH", "type": "hitter", "PA": 267, "HR": 12, "RBI": 44, "SB": 11, "AVG": 0.228, "ADP": 999.0, "avgValue": 0.9, "keeperCost": null}, {"name": "Davis Schneider", "mlbTeam": "TOR", "type": "hitter", "PA": 359, "HR": 15, "RBI": 46, "SB": 5, "AVG": 0.218, "ADP": 999.0, "avgValue": 1.2, "keeperCost": null}, {"name": "Jace Jung", "mlbTeam": "DET", "type": "hitter", "PA": 226, "HR": 15, "RBI": 57, "SB": 2, "AVG": 0.223, "ADP": 999.0, "avgValue": -7.9, "keeperCost": null}, {"name": "Hao-Yu  Lee", "mlbTeam": "DET", "type": "hitter", "PA": 194, "HR": 12, "RBI": 59, "SB": 11, "AVG": 0.239, "ADP": 999.0, "avgValue": -6.0, "keeperCost": null}, {"name": "nan", "mlbTeam": "nan", "type": "hitter", "PA": 0, "HR": 0, "RBI": 0, "SB": 0, "AVG": 0.0, "ADP": 999, "avgValue": null, "keeperCost": null}, {"name": "nan", "mlbTeam": "nan", "type": "hitter", "PA": 0, "HR": 0, "RBI": 0, "SB": 0, "AVG": 0.0, "ADP": 999, "avgValue": null, "keeperCost": null}];
+const PITCHERS = [{"name": "Tarik Skubal", "mlbTeam": "DET", "type": "pitcher", "role": "SP", "IP": 190.6, "W": 14, "ERA": 2.65, "WHIP": 0.97, "SV": 0, "SO": 234, "ADP": 6.9, "avgValue": 71.9, "keeperCost": 13}, {"name": "Garrett Crochet", "mlbTeam": "BOS", "type": "pitcher", "role": "SP", "IP": 185.9, "W": 14, "ERA": 3.02, "WHIP": 1.075, "SV": 0, "SO": 228, "ADP": 11.8, "avgValue": 51.5, "keeperCost": 11}, {"name": "Bryan Woo", "mlbTeam": "SEA", "type": "pitcher", "role": "SP", "IP": 179.9, "W": 12, "ERA": 3.44, "WHIP": 1.064, "SV": 0, "SO": 184, "ADP": 34.9, "avgValue": 39.2, "keeperCost": 12}, {"name": "Logan Gilbert", "mlbTeam": "SEA", "type": "pitcher", "role": "SP", "IP": 163.7, "W": 11, "ERA": 3.46, "WHIP": 1.073, "SV": 0, "SO": 186, "ADP": 36.4, "avgValue": 34.4, "keeperCost": null}, {"name": "Hunter Brown", "mlbTeam": "HOU", "type": "pitcher", "role": "SP", "IP": 176.7, "W": 12, "ERA": 3.48, "WHIP": 1.196, "SV": 0, "SO": 189, "ADP": 37.0, "avgValue": 25.5, "keeperCost": 11}, {"name": "Cade Smith", "mlbTeam": "CLE", "type": "pitcher", "role": "RP", "IP": 69.4, "W": 5, "ERA": 2.91, "WHIP": 1.067, "SV": 31, "SO": 90, "ADP": 40.4, "avgValue": 39.6, "keeperCost": 11}, {"name": "Andr\u00e9s Mu\u00f1oz", "mlbTeam": "SEA", "type": "pitcher", "role": "RP", "IP": 62.7, "W": 4, "ERA": 2.94, "WHIP": 1.114, "SV": 30, "SO": 80, "ADP": 41.2, "avgValue": 34.2, "keeperCost": 15}, {"name": "Cole Ragans", "mlbTeam": "KCR", "type": "pitcher", "role": "SP", "IP": 147.8, "W": 10, "ERA": 3.39, "WHIP": 1.138, "SV": 0, "SO": 188, "ADP": 47.4, "avgValue": 26.4, "keeperCost": 11}, {"name": "Jacob deGrom", "mlbTeam": "TEX", "type": "pitcher", "role": "SP", "IP": 158.8, "W": 11, "ERA": 3.49, "WHIP": 1.072, "SV": 0, "SO": 179, "ADP": 49.6, "avgValue": 33.1, "keeperCost": 14}, {"name": "Max Fried", "mlbTeam": "NYY", "type": "pitcher", "role": "SP", "IP": 179.9, "W": 13, "ERA": 3.3, "WHIP": 1.171, "SV": 0, "SO": 170, "ADP": 50.4, "avgValue": 32.4, "keeperCost": 39}, {"name": "Aroldis Chapman", "mlbTeam": "BOS", "type": "pitcher", "role": "RP", "IP": 55.7, "W": 4, "ERA": 3.02, "WHIP": 1.159, "SV": 30, "SO": 79, "ADP": 63.4, "avgValue": 31.1, "keeperCost": 26}, {"name": "David Bednar", "mlbTeam": "NYY", "type": "pitcher", "role": "RP", "IP": 62.3, "W": 4, "ERA": 3.29, "WHIP": 1.115, "SV": 33, "SO": 76, "ADP": 64.4, "avgValue": 33.4, "keeperCost": 49}, {"name": "George Kirby", "mlbTeam": "SEA", "type": "pitcher", "role": "SP", "IP": 163.3, "W": 11, "ERA": 3.58, "WHIP": 1.114, "SV": 0, "SO": 161, "ADP": 65.1, "avgValue": 28.6, "keeperCost": 13}, {"name": "Kyle Bradish", "mlbTeam": "BAL", "type": "pitcher", "role": "SP", "IP": 126.8, "W": 8, "ERA": 3.77, "WHIP": 1.221, "SV": 0, "SO": 137, "ADP": 73.6, "avgValue": 10.0, "keeperCost": 10}, {"name": "Dylan Cease", "mlbTeam": "TOR", "type": "pitcher", "role": "SP", "IP": 170.2, "W": 12, "ERA": 3.51, "WHIP": 1.187, "SV": 0, "SO": 200, "ADP": 74.4, "avgValue": 23.1, "keeperCost": null}, {"name": "Joe Ryan", "mlbTeam": "MIN", "type": "pitcher", "role": "SP", "IP": 165.4, "W": 11, "ERA": 3.9, "WHIP": 1.124, "SV": 0, "SO": 182, "ADP": 79.5, "avgValue": 20.7, "keeperCost": null}, {"name": "Framber Valdez", "mlbTeam": "DET", "type": "pitcher", "role": "SP", "IP": 183.8, "W": 13, "ERA": 3.39, "WHIP": 1.221, "SV": 0, "SO": 170, "ADP": 83.6, "avgValue": 24.3, "keeperCost": 35}, {"name": "Ryan Helsley", "mlbTeam": "BAL", "type": "pitcher", "role": "RP", "IP": 61.4, "W": 4, "ERA": 3.42, "WHIP": 1.192, "SV": 27, "SO": 70, "ADP": 85.7, "avgValue": 25.8, "keeperCost": null}, {"name": "Jeff Hoffman", "mlbTeam": "TOR", "type": "pitcher", "role": "RP", "IP": 62.1, "W": 4, "ERA": 3.55, "WHIP": 1.162, "SV": 26, "SO": 74, "ADP": 103.2, "avgValue": 25.8, "keeperCost": 42}, {"name": "Carlos Est\u00e9vez", "mlbTeam": "KCR", "type": "pitcher", "role": "RP", "IP": 61.9, "W": 3, "ERA": 4.34, "WHIP": 1.295, "SV": 30, "SO": 55, "ADP": 107.6, "avgValue": 15.8, "keeperCost": 31}, {"name": "Kevin Gausman", "mlbTeam": "TOR", "type": "pitcher", "role": "SP", "IP": 175.2, "W": 11, "ERA": 3.97, "WHIP": 1.227, "SV": 0, "SO": 171, "ADP": 115.7, "avgValue": 8.7, "keeperCost": null}, {"name": "Josh Hader", "mlbTeam": "HOU", "type": "pitcher", "role": "RP", "IP": 55.0, "W": 4, "ERA": 3.19, "WHIP": 1.066, "SV": 28, "SO": 78, "ADP": 120.1, "avgValue": 32.5, "keeperCost": null}, {"name": "Cameron Schlittler", "mlbTeam": "NYY", "type": "pitcher", "role": "SP", "IP": 128.8, "W": 9, "ERA": 4.04, "WHIP": 1.271, "SV": 0, "SO": 128, "ADP": 125.2, "avgValue": 2.1, "keeperCost": 8}, {"name": "Ryan Pepiot", "mlbTeam": "TBR", "type": "pitcher", "role": "SP", "IP": 161.6, "W": 10, "ERA": 4.16, "WHIP": 1.243, "SV": 0, "SO": 163, "ADP": 125.8, "avgValue": 2.1, "keeperCost": 23}, {"name": "Sonny Gray", "mlbTeam": "BOS", "type": "pitcher", "role": "SP", "IP": 167.3, "W": 11, "ERA": 3.72, "WHIP": 1.199, "SV": 0, "SO": 174, "ADP": 135.6, "avgValue": 16.9, "keeperCost": null}, {"name": "Kenley Jansen", "mlbTeam": "DET", "type": "pitcher", "role": "RP", "IP": 54.8, "W": 3, "ERA": 4.06, "WHIP": 1.22, "SV": 22, "SO": 54, "ADP": 137.9, "avgValue": 15.8, "keeperCost": 37}, {"name": "Drew Rasmussen", "mlbTeam": "TBR", "type": "pitcher", "role": "SP", "IP": 153.0, "W": 9, "ERA": 3.84, "WHIP": 1.202, "SV": 0, "SO": 138, "ADP": 138.4, "avgValue": 12.3, "keeperCost": 1}, {"name": "Nathan Eovaldi", "mlbTeam": "TEX", "type": "pitcher", "role": "SP", "IP": 144.4, "W": 9, "ERA": 3.76, "WHIP": 1.169, "SV": 0, "SO": 145, "ADP": 138.7, "avgValue": 15.1, "keeperCost": 24}, {"name": "Gavin Williams", "mlbTeam": "CLE", "type": "pitcher", "role": "SP", "IP": 163.5, "W": 9, "ERA": 3.97, "WHIP": 1.318, "SV": 0, "SO": 167, "ADP": 141.5, "avgValue": -1.9, "keeperCost": null}, {"name": "Trevor Rogers", "mlbTeam": "BAL", "type": "pitcher", "role": "SP", "IP": 142.0, "W": 9, "ERA": 4.13, "WHIP": 1.277, "SV": 0, "SO": 125, "ADP": 150.9, "avgValue": -0.8, "keeperCost": 8}, {"name": "Griffin Jax", "mlbTeam": "TBR", "type": "pitcher", "role": "RP", "IP": 65.6, "W": 4, "ERA": 2.88, "WHIP": 1.057, "SV": 14, "SO": 84, "ADP": 152.4, "avgValue": 28.8, "keeperCost": 14}, {"name": "Trey Yesavage", "mlbTeam": "TOR", "type": "pitcher", "role": "SP", "IP": 124.4, "W": 7, "ERA": 3.77, "WHIP": 1.224, "SV": 0, "SO": 140, "ADP": 159.4, "avgValue": 7.3, "keeperCost": 1}, {"name": "MacKenzie Gore", "mlbTeam": "TEX", "type": "pitcher", "role": "SP", "IP": 158.2, "W": 10, "ERA": 3.84, "WHIP": 1.234, "SV": 0, "SO": 179, "ADP": 164.3, "avgValue": 10.1, "keeperCost": null}, {"name": "Luis Castillo", "mlbTeam": "SEA", "type": "pitcher", "role": "SP", "IP": 171.9, "W": 10, "ERA": 4.04, "WHIP": 1.223, "SV": 0, "SO": 158, "ADP": 171.2, "avgValue": 6.9, "keeperCost": null}, {"name": "Ranger Suarez", "mlbTeam": "BOS", "type": "pitcher", "role": "SP", "IP": 163.8, "W": 11, "ERA": 3.67, "WHIP": 1.251, "SV": 0, "SO": 144, "ADP": 181.1, "avgValue": 13.2, "keeperCost": null}, {"name": "Tanner Bibee", "mlbTeam": "CLE", "type": "pitcher", "role": "SP", "IP": 173.7, "W": 10, "ERA": 4.05, "WHIP": 1.251, "SV": 0, "SO": 160, "ADP": 187.5, "avgValue": 3.6, "keeperCost": 13}, {"name": "Bryan Abreu", "mlbTeam": "HOU", "type": "pitcher", "role": "RP", "IP": 68.5, "W": 4, "ERA": 3.13, "WHIP": 1.168, "SV": 7, "SO": 91, "ADP": 189.6, "avgValue": 17.8, "keeperCost": 3}, {"name": "Shane Baz", "mlbTeam": "BAL", "type": "pitcher", "role": "SP", "IP": 151.9, "W": 9, "ERA": 4.31, "WHIP": 1.279, "SV": 0, "SO": 148, "ADP": 192.4, "avgValue": -4.9, "keeperCost": 11}, {"name": "Kris Bubic", "mlbTeam": "KCR", "type": "pitcher", "role": "SP", "IP": 130.9, "W": 9, "ERA": 3.78, "WHIP": 1.255, "SV": 0, "SO": 129, "ADP": 195.0, "avgValue": 7.9, "keeperCost": 6}, {"name": "Shane McClanahan", "mlbTeam": "TBR", "type": "pitcher", "role": "SP", "IP": 122.8, "W": 8, "ERA": 3.55, "WHIP": 1.168, "SV": 0, "SO": 133, "ADP": 198.1, "avgValue": 18.4, "keeperCost": 15}, {"name": "Seranthony Dom\u00ednguez", "mlbTeam": "CHW", "type": "pitcher", "role": "RP", "IP": 59.5, "W": 3, "ERA": 3.92, "WHIP": 1.294, "SV": 20, "SO": 67, "ADP": 198.6, "avgValue": 12.7, "keeperCost": 1}, {"name": "Carlos Rod\u00f3n", "mlbTeam": "NYY", "type": "pitcher", "role": "SP", "IP": 143.5, "W": 10, "ERA": 4.02, "WHIP": 1.234, "SV": 0, "SO": 152, "ADP": 199.6, "avgValue": 6.3, "keeperCost": 17}, {"name": "Jack Flaherty", "mlbTeam": "DET", "type": "pitcher", "role": "SP", "IP": 153.7, "W": 10, "ERA": 4.02, "WHIP": 1.246, "SV": 0, "SO": 168, "ADP": 213.2, "avgValue": 4.1, "keeperCost": null}, {"name": "Ryan Weathers", "mlbTeam": "NYY", "type": "pitcher", "role": "SP", "IP": 111.8, "W": 7, "ERA": 4.09, "WHIP": 1.265, "SV": 0, "SO": 110, "ADP": 229.8, "avgValue": -0.2, "keeperCost": null}, {"name": "Jack Leiter", "mlbTeam": "TEX", "type": "pitcher", "role": "SP", "IP": 153.7, "W": 9, "ERA": 4.33, "WHIP": 1.3, "SV": 0, "SO": 147, "ADP": 232.9, "avgValue": -6.7, "keeperCost": 3}, {"name": "Robert Garcia", "mlbTeam": "TEX", "type": "pitcher", "role": "RP", "IP": 61.0, "W": 4, "ERA": 3.65, "WHIP": 1.212, "SV": 19, "SO": 66, "ADP": 238.6, "avgValue": 19.1, "keeperCost": 5}, {"name": "Gerrit Cole", "mlbTeam": "NYY", "type": "pitcher", "role": "SP", "IP": 119.8, "W": 8, "ERA": 3.96, "WHIP": 1.183, "SV": 0, "SO": 120, "ADP": 246.2, "avgValue": 9.3, "keeperCost": 5}, {"name": "Shane Smith", "mlbTeam": "CHW", "type": "pitcher", "role": "SP", "IP": 156.7, "W": 8, "ERA": 4.26, "WHIP": 1.287, "SV": 0, "SO": 146, "ADP": 247.6, "avgValue": -6.3, "keeperCost": 5}, {"name": "Mike Burrows", "mlbTeam": "HOU", "type": "pitcher", "role": "SP", "IP": 127.9, "W": 7, "ERA": 4.24, "WHIP": 1.272, "SV": 0, "SO": 127, "ADP": 254.7, "avgValue": -3.7, "keeperCost": null}, {"name": "Cody Ponce", "mlbTeam": "TOR", "type": "pitcher", "role": "SP", "IP": 138.1, "W": 8, "ERA": 4.02, "WHIP": 1.235, "SV": 0, "SO": 145, "ADP": 260.8, "avgValue": 3.0, "keeperCost": null}, {"name": "Grayson Rodriguez", "mlbTeam": "LAA", "type": "pitcher", "role": "SP", "IP": 114.0, "W": 7, "ERA": 3.96, "WHIP": 1.245, "SV": 0, "SO": 121, "ADP": 263.3, "avgValue": 3.0, "keeperCost": null}, {"name": "Joey Cantillo", "mlbTeam": "CLE", "type": "pitcher", "role": "SP", "IP": 126.9, "W": 7, "ERA": 3.97, "WHIP": 1.326, "SV": 0, "SO": 136, "ADP": 273.7, "avgValue": -3.1, "keeperCost": 1}, {"name": "Casey Mize", "mlbTeam": "DET", "type": "pitcher", "role": "SP", "IP": 140.7, "W": 9, "ERA": 4.13, "WHIP": 1.256, "SV": 0, "SO": 122, "ADP": 274.2, "avgValue": 0.6, "keeperCost": 10}, {"name": "Noah Cameron", "mlbTeam": "KCR", "type": "pitcher", "role": "SP", "IP": 145.3, "W": 8, "ERA": 4.28, "WHIP": 1.304, "SV": 0, "SO": 123, "ADP": 281.2, "avgValue": -6.8, "keeperCost": 1}, {"name": "Connelly Early", "mlbTeam": "BOS", "type": "pitcher", "role": "SP", "IP": 63.8, "W": 6, "ERA": 3.87, "WHIP": 1.266, "SV": 0, "SO": 81, "ADP": 281.6, "avgValue": 3.1, "keeperCost": 7}, {"name": "Kirby Yates", "mlbTeam": "LAA", "type": "pitcher", "role": "RP", "IP": 52.0, "W": 3, "ERA": 4.17, "WHIP": 1.303, "SV": 9, "SO": 62, "ADP": 283.0, "avgValue": 4.8, "keeperCost": null}, {"name": "Parker Messick", "mlbTeam": "CLE", "type": "pitcher", "role": "SP", "IP": 123.2, "W": 7, "ERA": 4.05, "WHIP": 1.288, "SV": 0, "SO": 115, "ADP": 296.1, "avgValue": -1.0, "keeperCost": 1}, {"name": "Bryce Miller", "mlbTeam": "SEA", "type": "pitcher", "role": "SP", "IP": 136.3, "W": 8, "ERA": 4.19, "WHIP": 1.223, "SV": 0, "SO": 119, "ADP": 299.4, "avgValue": 2.6, "keeperCost": 12}, {"name": "Zebby Matthews", "mlbTeam": "MIN", "type": "pitcher", "role": "SP", "IP": 118.1, "W": 7, "ERA": 4.04, "WHIP": 1.224, "SV": 0, "SO": 117, "ADP": 313.3, "avgValue": 4.2, "keeperCost": null}, {"name": "Will Warren", "mlbTeam": "NYY", "type": "pitcher", "role": "SP", "IP": 131.9, "W": 8, "ERA": 4.18, "WHIP": 1.29, "SV": 0, "SO": 130, "ADP": 315.7, "avgValue": -4.9, "keeperCost": null}, {"name": "Reid Detmers", "mlbTeam": "LAA", "type": "pitcher", "role": "SP", "IP": 132.6, "W": 7, "ERA": 4.19, "WHIP": 1.266, "SV": 0, "SO": 147, "ADP": 330.1, "avgValue": -1.5, "keeperCost": 1}, {"name": "Jos\u00e9 Soriano", "mlbTeam": "LAA", "type": "pitcher", "role": "SP", "IP": 163.1, "W": 10, "ERA": 3.82, "WHIP": 1.361, "SV": 0, "SO": 146, "ADP": 340.7, "avgValue": -3.6, "keeperCost": null}, {"name": "Luis Gil", "mlbTeam": "NYY", "type": "pitcher", "role": "SP", "IP": 97.8, "W": 5, "ERA": 4.44, "WHIP": 1.354, "SV": 0, "SO": 98, "ADP": 341.3, "avgValue": -10.7, "keeperCost": 5}, {"name": "Shane Bieber", "mlbTeam": "TOR", "type": "pitcher", "role": "SP", "IP": 109.8, "W": 7, "ERA": 3.75, "WHIP": 1.18, "SV": 0, "SO": 102, "ADP": 360.4, "avgValue": 11.7, "keeperCost": 12}, {"name": "Chris Bassitt", "mlbTeam": "BAL", "type": "pitcher", "role": "SP", "IP": 165.1, "W": 10, "ERA": 4.31, "WHIP": 1.327, "SV": 0, "SO": 149, "ADP": 365.3, "avgValue": -9.6, "keeperCost": null}, {"name": "Bailey Ober", "mlbTeam": "MIN", "type": "pitcher", "role": "SP", "IP": 155.0, "W": 8, "ERA": 4.47, "WHIP": 1.237, "SV": 0, "SO": 135, "ADP": 366.0, "avgValue": -5.9, "keeperCost": null}, {"name": "Mick Abel", "mlbTeam": "MIN", "type": "pitcher", "role": "SP", "IP": 122.4, "W": 7, "ERA": 4.51, "WHIP": 1.405, "SV": 0, "SO": 113, "ADP": 377.5, "avgValue": -18.1, "keeperCost": null}, {"name": "Taylor Rogers", "mlbTeam": "MIN", "type": "pitcher", "role": "RP", "IP": 54.7, "W": 3, "ERA": 4.23, "WHIP": 1.345, "SV": 17, "SO": 57, "ADP": 415.4, "avgValue": 7.3, "keeperCost": null}, {"name": "Justin Sterner", "mlbTeam": "ATH", "type": "pitcher", "role": "RP", "IP": 62.9, "W": 3, "ERA": 4.21, "WHIP": 1.263, "SV": 9, "SO": 64, "ADP": 439.7, "avgValue": 4.5, "keeperCost": null}, {"name": "Brayan Bello", "mlbTeam": "BOS", "type": "pitcher", "role": "SP", "IP": 157.8, "W": 10, "ERA": 4.26, "WHIP": 1.359, "SV": 0, "SO": 127, "ADP": 457.5, "avgValue": -11.5, "keeperCost": 12}, {"name": "Ian Seymour", "mlbTeam": "TBR", "type": "pitcher", "role": "SP", "IP": 111.7, "W": 6, "ERA": 4.26, "WHIP": 1.229, "SV": 0, "SO": 108, "ADP": 462.9, "avgValue": -0.6, "keeperCost": 1}, {"name": "Grant Taylor", "mlbTeam": "CHW", "type": "pitcher", "role": "RP", "IP": 76.4, "W": 4, "ERA": 3.31, "WHIP": 1.181, "SV": 5, "SO": 93, "ADP": 484.8, "avgValue": 14.1, "keeperCost": 1}, {"name": "Jacob Lopez", "mlbTeam": "ATH", "type": "pitcher", "role": "SP", "IP": 118.6, "W": 7, "ERA": 4.36, "WHIP": 1.301, "SV": 0, "SO": 126, "ADP": 492.9, "avgValue": -5.5, "keeperCost": 1}, {"name": "Yusei Kikuchi", "mlbTeam": "LAA", "type": "pitcher", "role": "SP", "IP": 163.7, "W": 9, "ERA": 4.39, "WHIP": 1.343, "SV": 0, "SO": 163, "ADP": 497.9, "avgValue": -16.6, "keeperCost": null}, {"name": "Zach Eflin", "mlbTeam": "BAL", "type": "pitcher", "role": "SP", "IP": 129.2, "W": 8, "ERA": 4.47, "WHIP": 1.26, "SV": 0, "SO": 99, "ADP": 511.3, "avgValue": -5.4, "keeperCost": null}, {"name": "Seth Lugo", "mlbTeam": "KCR", "type": "pitcher", "role": "SP", "IP": 149.8, "W": 8, "ERA": 4.61, "WHIP": 1.354, "SV": 0, "SO": 124, "ADP": 512.5, "avgValue": -18.7, "keeperCost": null}, {"name": "Taj Bradley", "mlbTeam": "MIN", "type": "pitcher", "role": "SP", "IP": 137.7, "W": 7, "ERA": 4.32, "WHIP": 1.306, "SV": 0, "SO": 127, "ADP": 520.2, "avgValue": -8.7, "keeperCost": null}, {"name": "Will Vest", "mlbTeam": "DET", "type": "pitcher", "role": "RP", "IP": 65.8, "W": 4, "ERA": 3.44, "WHIP": 1.203, "SV": 6, "SO": 67, "ADP": 523.3, "avgValue": 12.8, "keeperCost": 10}, {"name": "Cristian Javier", "mlbTeam": "HOU", "type": "pitcher", "role": "SP", "IP": 128.7, "W": 7, "ERA": 4.69, "WHIP": 1.335, "SV": 0, "SO": 122, "ADP": 526.1, "avgValue": -15.9, "keeperCost": 1}, {"name": "Edwin Uceta", "mlbTeam": "TBR", "type": "pitcher", "role": "RP", "IP": 64.9, "W": 4, "ERA": 3.76, "WHIP": 1.195, "SV": 11, "SO": 78, "ADP": 526.2, "avgValue": 13.9, "keeperCost": 1}, {"name": "Garrett Cleavinger", "mlbTeam": "TBR", "type": "pitcher", "role": "RP", "IP": 61.6, "W": 4, "ERA": 3.41, "WHIP": 1.157, "SV": 7, "SO": 76, "ADP": 530.0, "avgValue": 15.9, "keeperCost": 1}, {"name": "Johan Oviedo", "mlbTeam": "BOS", "type": "pitcher", "role": "SP", "IP": 98.4, "W": 6, "ERA": 4.34, "WHIP": 1.345, "SV": 0, "SO": 95, "ADP": 547.0, "avgValue": -7.9, "keeperCost": null}, {"name": "Robert Stephenson", "mlbTeam": "LAA", "type": "pitcher", "role": "RP", "IP": 40.3, "W": 2, "ERA": 4.07, "WHIP": 1.207, "SV": 6, "SO": 50, "ADP": 581.2, "avgValue": 6.9, "keeperCost": null}, {"name": "Lucas Erceg", "mlbTeam": "KCR", "type": "pitcher", "role": "RP", "IP": 59.5, "W": 3, "ERA": 3.86, "WHIP": 1.306, "SV": 3, "SO": 57, "ADP": 600.4, "avgValue": 3.9, "keeperCost": 4}, {"name": "Kyle Finnegan", "mlbTeam": "DET", "type": "pitcher", "role": "RP", "IP": 59.6, "W": 3, "ERA": 4.02, "WHIP": 1.289, "SV": 5, "SO": 56, "ADP": 619.0, "avgValue": 3.1, "keeperCost": null}, {"name": "Michael Wacha", "mlbTeam": "KCR", "type": "pitcher", "role": "SP", "IP": 159.7, "W": 9, "ERA": 4.49, "WHIP": 1.313, "SV": 0, "SO": 121, "ADP": 637.9, "avgValue": -12.4, "keeperCost": null}, {"name": "Simeon Woods Richardson", "mlbTeam": "MIN", "type": "pitcher", "role": "SP", "IP": 132.9, "W": 7, "ERA": 4.47, "WHIP": 1.335, "SV": 0, "SO": 118, "ADP": 644.4, "avgValue": -12.9, "keeperCost": null}, {"name": "Garrett Whitlock", "mlbTeam": "BOS", "type": "pitcher", "role": "RP", "IP": 68.4, "W": 4, "ERA": 3.33, "WHIP": 1.136, "SV": 4, "SO": 77, "ADP": 646.9, "avgValue": 16.6, "keeperCost": null}, {"name": "Max Scherzer", "mlbTeam": "TOR", "type": "pitcher", "role": "SP", "IP": 97.5, "W": 6, "ERA": 4.35, "WHIP": 1.218, "SV": 0, "SO": 98, "ADP": 670.8, "avgValue": -0.3, "keeperCost": null}, {"name": "Chris Martin", "mlbTeam": "TEX", "type": "pitcher", "role": "RP", "IP": 48.8, "W": 3, "ERA": 3.53, "WHIP": 1.141, "SV": 5, "SO": 47, "ADP": 671.9, "avgValue": 12.0, "keeperCost": 9}, {"name": "Slade Cecconi", "mlbTeam": "CLE", "type": "pitcher", "role": "SP", "IP": 144.0, "W": 7, "ERA": 4.55, "WHIP": 1.282, "SV": 0, "SO": 120, "ADP": 679.3, "avgValue": -11.4, "keeperCost": 2}, {"name": "Jos\u00e9 Berr\u00edos", "mlbTeam": "TOR", "type": "pitcher", "role": "SP", "IP": 119.8, "W": 6, "ERA": 4.42, "WHIP": 1.313, "SV": 0, "SO": 99, "ADP": 684.3, "avgValue": -10.0, "keeperCost": null}, {"name": "Camilo Doval", "mlbTeam": "NYY", "type": "pitcher", "role": "RP", "IP": 63.5, "W": 4, "ERA": 3.5, "WHIP": 1.261, "SV": 3, "SO": 72, "ADP": 687.7, "avgValue": 8.3, "keeperCost": null}, {"name": "Spencer Arrighetti", "mlbTeam": "HOU", "type": "pitcher", "role": "SP", "IP": 91.3, "W": 5, "ERA": 4.53, "WHIP": 1.358, "SV": 0, "SO": 92, "ADP": 691.6, "avgValue": -10.4, "keeperCost": 7}, {"name": "Hogan Harris", "mlbTeam": "ATH", "type": "pitcher", "role": "RP", "IP": 73.8, "W": 3, "ERA": 4.36, "WHIP": 1.395, "SV": 9, "SO": 74, "ADP": 693.4, "avgValue": -4.1, "keeperCost": null}, {"name": "Jordan Leasure", "mlbTeam": "CHW", "type": "pitcher", "role": "RP", "IP": 60.5, "W": 3, "ERA": 4.04, "WHIP": 1.278, "SV": 6, "SO": 68, "ADP": 697.6, "avgValue": 3.6, "keeperCost": null}, {"name": "Luis Severino", "mlbTeam": "ATH", "type": "pitcher", "role": "SP", "IP": 159.7, "W": 9, "ERA": 4.72, "WHIP": 1.344, "SV": 0, "SO": 128, "ADP": 710.8, "avgValue": -21.7, "keeperCost": null}, {"name": "Justin Verlander", "mlbTeam": "DET", "type": "pitcher", "role": "SP", "IP": 134.9, "W": 7, "ERA": 4.44, "WHIP": 1.304, "SV": 0, "SO": 111, "ADP": 719.0, "avgValue": -10.1, "keeperCost": null}, {"name": "Luis Morales", "mlbTeam": "ATH", "type": "pitcher", "role": "SP", "IP": 119.2, "W": 7, "ERA": 4.49, "WHIP": 1.34, "SV": 0, "SO": 109, "ADP": 722.3, "avgValue": -11.9, "keeperCost": 1}, {"name": "Mark Leiter Jr.", "mlbTeam": "ATH", "type": "pitcher", "role": "RP", "IP": 58.4, "W": 3, "ERA": 4.2, "WHIP": 1.321, "SV": 6, "SO": 63, "ADP": 723.1, "avgValue": 2.7, "keeperCost": null}, {"name": "Matt Strahm", "mlbTeam": "KCR", "type": "pitcher", "role": "RP", "IP": 62.4, "W": 3, "ERA": 3.7, "WHIP": 1.144, "SV": 2, "SO": 67, "ADP": 731.3, "avgValue": 10.2, "keeperCost": null}, {"name": "Jacob Latz", "mlbTeam": "TEX", "type": "pitcher", "role": "SP", "IP": 95.0, "W": 4, "ERA": 4.34, "WHIP": 1.354, "SV": 0, "SO": 92, "ADP": 731.3, "avgValue": -10.8, "keeperCost": null}, {"name": "Ben Joyce", "mlbTeam": "LAA", "type": "pitcher", "role": "RP", "IP": 45.7, "W": 2, "ERA": 3.82, "WHIP": 1.299, "SV": 12, "SO": 51, "ADP": 731.7, "avgValue": 7.9, "keeperCost": null}, {"name": "Cole Sands", "mlbTeam": "MIN", "type": "pitcher", "role": "RP", "IP": 67.6, "W": 4, "ERA": 4.13, "WHIP": 1.252, "SV": 4, "SO": 65, "ADP": 731.7, "avgValue": 3.5, "keeperCost": null}, {"name": "Drew Pomeranz", "mlbTeam": "LAA", "type": "pitcher", "role": "RP", "IP": 52.7, "W": 2, "ERA": 4.1, "WHIP": 1.249, "SV": 3, "SO": 56, "ADP": 734.9, "avgValue": 2.3, "keeperCost": null}, {"name": "Steven Matz", "mlbTeam": "TBR", "type": "pitcher", "role": "SP", "IP": 109.0, "W": 6, "ERA": 4.41, "WHIP": 1.313, "SV": 0, "SO": 99, "ADP": 738.5, "avgValue": -7.6, "keeperCost": null}, {"name": "Matt Brash", "mlbTeam": "SEA", "type": "pitcher", "role": "RP", "IP": 60.2, "W": 3, "ERA": 3.1, "WHIP": 1.204, "SV": 3, "SO": 72, "ADP": 739.1, "avgValue": 12.9, "keeperCost": 1}, {"name": "Joe Boyle", "mlbTeam": "TBR", "type": "pitcher", "role": "SP", "IP": 90.2, "W": 5, "ERA": 4.19, "WHIP": 1.389, "SV": 0, "SO": 104, "ADP": 739.1, "avgValue": -8.2, "keeperCost": null}, {"name": "Anthony Kay", "mlbTeam": "CHW", "type": "pitcher", "role": "SP", "IP": 125.9, "W": 6, "ERA": 4.61, "WHIP": 1.419, "SV": 0, "SO": 104, "ADP": 739.1, "avgValue": -22.4, "keeperCost": null}, {"name": "Jordan Romano", "mlbTeam": "LAA", "type": "pitcher", "role": "RP", "IP": 53.2, "W": 3, "ERA": 4.29, "WHIP": 1.276, "SV": 4, "SO": 58, "ADP": 739.5, "avgValue": 1.5, "keeperCost": null}, {"name": "Tommy Kahnle", "mlbTeam": "BOS", "type": "pitcher", "role": "RP", "IP": 48.0, "W": 2, "ERA": 4.52, "WHIP": 1.432, "SV": 0, "SO": 42, "ADP": 741.8, "avgValue": null, "keeperCost": null}, {"name": "Louis Varland", "mlbTeam": "TOR", "type": "pitcher", "role": "RP", "IP": 80.2, "W": 5, "ERA": 3.72, "WHIP": 1.205, "SV": 3, "SO": 84, "ADP": 742.8, "avgValue": 9.6, "keeperCost": null}, {"name": "Andrew Kittredge", "mlbTeam": "BAL", "type": "pitcher", "role": "RP", "IP": 55.6, "W": 3, "ERA": 3.67, "WHIP": 1.191, "SV": 4, "SO": 55, "ADP": 743.0, "avgValue": 9.0, "keeperCost": null}, {"name": "Alek Manoah", "mlbTeam": "LAA", "type": "pitcher", "role": "SP", "IP": 76.8, "W": 4, "ERA": 4.78, "WHIP": 1.37, "SV": 0, "SO": 65, "ADP": 743.1, "avgValue": -13.2, "keeperCost": null}, {"name": "Alexis D\u00edaz", "mlbTeam": "TEX", "type": "pitcher", "role": "RP", "IP": 37.3, "W": 2, "ERA": 4.78, "WHIP": 1.341, "SV": 1, "SO": 45, "ADP": 743.2, "avgValue": -5.4, "keeperCost": null}, {"name": "Nick Martinez", "mlbTeam": "TBR", "type": "pitcher", "role": "SP", "IP": 141.2, "W": 8, "ERA": 4.58, "WHIP": 1.318, "SV": 0, "SO": 106, "ADP": 743.3, "avgValue": -12.9, "keeperCost": null}, {"name": "Jeffrey Springs", "mlbTeam": "ATH", "type": "pitcher", "role": "SP", "IP": 156.2, "W": 9, "ERA": 4.79, "WHIP": 1.345, "SV": 0, "SO": 131, "ADP": 743.3, "avgValue": -21.0, "keeperCost": 3}, {"name": "Tyler Rogers", "mlbTeam": "TOR", "type": "pitcher", "role": "RP", "IP": 68.9, "W": 4, "ERA": 3.88, "WHIP": 1.233, "SV": 2, "SO": 46, "ADP": 746.9, "avgValue": 6.0, "keeperCost": null}, {"name": "J.T. Ginn", "mlbTeam": "ATH", "type": "pitcher", "role": "SP", "IP": 84.0, "W": 4, "ERA": 4.13, "WHIP": 1.299, "SV": 0, "SO": 83, "ADP": 746.9, "avgValue": -3.3, "keeperCost": null}, {"name": "Gabe Speier", "mlbTeam": "SEA", "type": "pitcher", "role": "RP", "IP": 56.0, "W": 3, "ERA": 3.3, "WHIP": 1.103, "SV": 0, "SO": 65, "ADP": 747.0, "avgValue": 12.6, "keeperCost": null}, {"name": "Kody Funderburk", "mlbTeam": "MIN", "type": "pitcher", "role": "RP", "IP": 64.0, "W": 3, "ERA": 3.88, "WHIP": 1.338, "SV": 3, "SO": 60, "ADP": 747.1, "avgValue": 0.6, "keeperCost": null}, {"name": "Hunter Gaddis", "mlbTeam": "CLE", "type": "pitcher", "role": "RP", "IP": 71.0, "W": 3, "ERA": 3.86, "WHIP": 1.211, "SV": 4, "SO": 70, "ADP": 747.1, "avgValue": 6.6, "keeperCost": 1}, {"name": "Elvis Alvarado", "mlbTeam": "ATH", "type": "pitcher", "role": "RP", "IP": 60.0, "W": 3, "ERA": 4.25, "WHIP": 1.363, "SV": 3, "SO": 63, "ADP": 747.1, "avgValue": -2.9, "keeperCost": null}, {"name": "Shawn Armstrong", "mlbTeam": "CLE", "type": "pitcher", "role": "RP", "IP": 64.3, "W": 3, "ERA": 3.87, "WHIP": 1.225, "SV": 3, "SO": 63, "ADP": 747.1, "avgValue": 5.4, "keeperCost": null}, {"name": "Kumar Rocker", "mlbTeam": "TEX", "type": "pitcher", "role": "SP", "IP": 91.2, "W": 5, "ERA": 4.26, "WHIP": 1.293, "SV": 0, "SO": 81, "ADP": 747.1, "avgValue": -3.3, "keeperCost": null}, {"name": "Jose A. Ferrer", "mlbTeam": "SEA", "type": "pitcher", "role": "RP", "IP": 68.7, "W": 3, "ERA": 3.34, "WHIP": 1.19, "SV": 3, "SO": 66, "ADP": 747.2, "avgValue": 12.1, "keeperCost": null}, {"name": "AJ Blubaugh", "mlbTeam": "HOU", "type": "pitcher", "role": "SP", "IP": 69.2, "W": 5, "ERA": 4.34, "WHIP": 1.341, "SV": 0, "SO": 78, "ADP": 747.2, "avgValue": -6.1, "keeperCost": null}, {"name": "Liam Hendriks", "mlbTeam": "MIN", "type": "pitcher", "role": "RP", "IP": 26.2, "W": 2, "ERA": 4.17, "WHIP": 1.283, "SV": 4, "SO": 29, "ADP": 747.2, "avgValue": null, "keeperCost": null}, {"name": "Justin Topa", "mlbTeam": "MIN", "type": "pitcher", "role": "RP", "IP": 57.5, "W": 3, "ERA": 4.23, "WHIP": 1.349, "SV": 3, "SO": 47, "ADP": 747.2, "avgValue": -1.7, "keeperCost": null}, {"name": "Dan Altavilla", "mlbTeam": "MIN", "type": "pitcher", "role": "RP", "IP": 31.3, "W": 1, "ERA": 4.84, "WHIP": 1.479, "SV": 0, "SO": 27, "ADP": 999.0, "avgValue": -17.9, "keeperCost": null}, {"name": "Nick Anderson", "mlbTeam": "ATH", "type": "pitcher", "role": "RP", "IP": 35.1, "W": 2, "ERA": 4.75, "WHIP": 1.413, "SV": 0, "SO": 34, "ADP": 999.0, "avgValue": -7.9, "keeperCost": null}, {"name": "Jackson Kowar", "mlbTeam": "BAL", "type": "pitcher", "role": "RP", "IP": 33.0, "W": 2, "ERA": 4.86, "WHIP": 1.479, "SV": 0, "SO": 35, "ADP": 999.0, "avgValue": -14.0, "keeperCost": null}, {"name": "Tyler Ferguson", "mlbTeam": "ATH", "type": "pitcher", "role": "RP", "IP": 53.8, "W": 3, "ERA": 4.48, "WHIP": 1.403, "SV": 1, "SO": 53, "ADP": 999.0, "avgValue": -6.8, "keeperCost": null}, {"name": "Albert Su\u00e1rez", "mlbTeam": "BAL", "type": "pitcher", "role": "SP", "IP": 46.5, "W": 3, "ERA": 4.85, "WHIP": 1.444, "SV": 0, "SO": 54, "ADP": 999.0, "avgValue": -29.3, "keeperCost": null}, {"name": "Dietrich Enns", "mlbTeam": "BAL", "type": "pitcher", "role": "SP", "IP": 78.3, "W": 4, "ERA": 4.26, "WHIP": 1.361, "SV": 0, "SO": 79, "ADP": 999.0, "avgValue": -6.8, "keeperCost": null}, {"name": "Michael Kelly", "mlbTeam": "ATH", "type": "pitcher", "role": "RP", "IP": 53.6, "W": 3, "ERA": 4.69, "WHIP": 1.425, "SV": 3, "SO": 47, "ADP": 999.0, "avgValue": -6.6, "keeperCost": null}, {"name": "Tim Hill", "mlbTeam": "NYY", "type": "pitcher", "role": "RP", "IP": 60.4, "W": 3, "ERA": 4.41, "WHIP": 1.393, "SV": 0, "SO": 33, "ADP": 999.0, "avgValue": -6.4, "keeperCost": null}, {"name": "Kaleb Ort", "mlbTeam": "LAA", "type": "pitcher", "role": "RP", "IP": 23.3, "W": 2, "ERA": 4.97, "WHIP": 1.435, "SV": 0, "SO": 35, "ADP": 999.0, "avgValue": -15.3, "keeperCost": null}, {"name": "Kolby Allard", "mlbTeam": "CLE", "type": "pitcher", "role": "RP", "IP": 42.2, "W": 2, "ERA": 4.33, "WHIP": 1.348, "SV": 0, "SO": 50, "ADP": 999.0, "avgValue": -10.7, "keeperCost": null}, {"name": "Seth Martinez", "mlbTeam": "BOS", "type": "pitcher", "role": "RP", "IP": 26.3, "W": 2, "ERA": 4.56, "WHIP": 1.386, "SV": 0, "SO": 31, "ADP": 999.0, "avgValue": -8.7, "keeperCost": null}, {"name": "Victor Mederos", "mlbTeam": "LAA", "type": "pitcher", "role": "SP", "IP": 48.6, "W": 4, "ERA": 5.06, "WHIP": 1.464, "SV": 0, "SO": 60, "ADP": 999.0, "avgValue": -36.8, "keeperCost": null}, {"name": "Hunter Strickland", "mlbTeam": "LAA", "type": "pitcher", "role": "RP", "IP": 30.3, "W": 2, "ERA": 5.03, "WHIP": 1.457, "SV": 0, "SO": 26, "ADP": 999.0, "avgValue": -15.3, "keeperCost": null}, {"name": "Lucas Sims", "mlbTeam": "CHW", "type": "pitcher", "role": "RP", "IP": 22.2, "W": 1, "ERA": 5.87, "WHIP": 1.571, "SV": 0, "SO": 30, "ADP": 999.0, "avgValue": -29.0, "keeperCost": null}, {"name": "Vinny Nittoli", "mlbTeam": "BOS", "type": "pitcher", "role": "RP", "IP": 17.0, "W": 1, "ERA": 4.84, "WHIP": 1.377, "SV": 0, "SO": 26, "ADP": 999.0, "avgValue": -9.1, "keeperCost": null}, {"name": "Luis Guerrero", "mlbTeam": "TBR", "type": "pitcher", "role": "RP", "IP": 30.1, "W": 2, "ERA": 4.8, "WHIP": 1.462, "SV": 0, "SO": 33, "ADP": 999.0, "avgValue": -14.4, "keeperCost": null}, {"name": "Osvaldo Bido", "mlbTeam": "NYY", "type": "pitcher", "role": "RP", "IP": 41.4, "W": 3, "ERA": 4.7, "WHIP": 1.392, "SV": 0, "SO": 64, "ADP": 999.0, "avgValue": -24.4, "keeperCost": null}, {"name": "Nick Sandlin", "mlbTeam": "LAA", "type": "pitcher", "role": "RP", "IP": 42.7, "W": 2, "ERA": 4.41, "WHIP": 1.333, "SV": 0, "SO": 45, "ADP": 999.0, "avgValue": -4.4, "keeperCost": null}, {"name": "Joey Estes", "mlbTeam": "ATH", "type": "pitcher", "role": "SP", "IP": 56.2, "W": 4, "ERA": 5.0, "WHIP": 1.307, "SV": 0, "SO": 53, "ADP": 999.0, "avgValue": -25.0, "keeperCost": null}, {"name": "Michael Tonkin", "mlbTeam": "MIN", "type": "pitcher", "role": "RP", "IP": 37.7, "W": 2, "ERA": 4.57, "WHIP": 1.334, "SV": 0, "SO": 37, "ADP": 999.0, "avgValue": -6.5, "keeperCost": null}, {"name": "Casey Lawrence", "mlbTeam": "SEA", "type": "pitcher", "role": "SP", "IP": 39.9, "W": 4, "ERA": 5.05, "WHIP": 1.403, "SV": 0, "SO": 46, "ADP": 999.0, "avgValue": -28.9, "keeperCost": null}, {"name": "Chayce McDermott", "mlbTeam": "BAL", "type": "pitcher", "role": "SP", "IP": 39.1, "W": 4, "ERA": 4.65, "WHIP": 1.443, "SV": 0, "SO": 59, "ADP": 999.0, "avgValue": -18.7, "keeperCost": null}, {"name": "Scott Effross", "mlbTeam": "DET", "type": "pitcher", "role": "RP", "IP": 22.4, "W": 2, "ERA": 4.58, "WHIP": 1.37, "SV": 0, "SO": 20, "ADP": 999.0, "avgValue": -5.8, "keeperCost": null}, {"name": "Tyson Miller", "mlbTeam": "CHW", "type": "pitcher", "role": "RP", "IP": 24.6, "W": 2, "ERA": 5.22, "WHIP": 1.47, "SV": 0, "SO": 33, "ADP": 999.0, "avgValue": -21.2, "keeperCost": null}, {"name": "Jairo Iriarte", "mlbTeam": "CHW", "type": "pitcher", "role": "RP", "IP": 28.7, "W": 3, "ERA": 5.11, "WHIP": 1.502, "SV": 0, "SO": 60, "ADP": 999.0, "avgValue": -31.9, "keeperCost": null}, {"name": "Josh Fleming", "mlbTeam": "TOR", "type": "pitcher", "role": "RP", "IP": 28.4, "W": 4, "ERA": 4.47, "WHIP": 1.422, "SV": 0, "SO": 33, "ADP": 999.0, "avgValue": -15.9, "keeperCost": null}, {"name": "Beau Brieske", "mlbTeam": "DET", "type": "pitcher", "role": "RP", "IP": 50.7, "W": 2, "ERA": 4.59, "WHIP": 1.383, "SV": 0, "SO": 44, "ADP": 999.0, "avgValue": -7.4, "keeperCost": null}, {"name": "Randy Dobnak", "mlbTeam": "SEA", "type": "pitcher", "role": "SP", "IP": 40.2, "W": 4, "ERA": 4.26, "WHIP": 1.388, "SV": 0, "SO": 61, "ADP": 999.0, "avgValue": -15.0, "keeperCost": null}, {"name": "Brent Headrick", "mlbTeam": "NYY", "type": "pitcher", "role": "RP", "IP": 53.7, "W": 3, "ERA": 3.92, "WHIP": 1.195, "SV": 0, "SO": 57, "ADP": 999.0, "avgValue": 3.6, "keeperCost": null}, {"name": "Jake Bird", "mlbTeam": "NYY", "type": "pitcher", "role": "RP", "IP": 59.1, "W": 3, "ERA": 3.89, "WHIP": 1.268, "SV": 0, "SO": 64, "ADP": 999.0, "avgValue": 1.8, "keeperCost": null}, {"name": "Mason Fluharty", "mlbTeam": "TOR", "type": "pitcher", "role": "RP", "IP": 48.0, "W": 3, "ERA": 3.79, "WHIP": 1.241, "SV": 0, "SO": 53, "ADP": 999.0, "avgValue": 3.4, "keeperCost": null}, {"name": "Jovani Mor\u00e1n", "mlbTeam": "BOS", "type": "pitcher", "role": "RP", "IP": 49.2, "W": 3, "ERA": 3.75, "WHIP": 1.313, "SV": 0, "SO": 54, "ADP": 999.0, "avgValue": 1.8, "keeperCost": null}, {"name": "Bryan Baker", "mlbTeam": "TBR", "type": "pitcher", "role": "RP", "IP": 61.2, "W": 3, "ERA": 3.88, "WHIP": 1.22, "SV": 3, "SO": 68, "ADP": 999.0, "avgValue": 5.9, "keeperCost": null}, {"name": "Jordan Montgomery", "mlbTeam": "TEX", "type": "pitcher", "role": "SP", "IP": 66.4, "W": 4, "ERA": 4.45, "WHIP": 1.346, "SV": 0, "SO": 62, "ADP": 999.0, "avgValue": -7.4, "keeperCost": null}, {"name": "Tommy Nance", "mlbTeam": "TOR", "type": "pitcher", "role": "RP", "IP": 54.0, "W": 3, "ERA": 3.76, "WHIP": 1.255, "SV": 0, "SO": 52, "ADP": 999.0, "avgValue": 3.2, "keeperCost": null}, {"name": "Brendon Little", "mlbTeam": "TOR", "type": "pitcher", "role": "RP", "IP": 56.1, "W": 3, "ERA": 3.43, "WHIP": 1.347, "SV": 0, "SO": 61, "ADP": 999.0, "avgValue": 2.4, "keeperCost": 2}, {"name": "Braydon Fisher", "mlbTeam": "TOR", "type": "pitcher", "role": "RP", "IP": 54.5, "W": 3, "ERA": 3.73, "WHIP": 1.277, "SV": 0, "SO": 63, "ADP": 999.0, "avgValue": 3.2, "keeperCost": null}, {"name": "Ryan Yarbrough", "mlbTeam": "NYY", "type": "pitcher", "role": "RP", "IP": 65.1, "W": 3, "ERA": 4.33, "WHIP": 1.249, "SV": 0, "SO": 54, "ADP": 999.0, "avgValue": -2.5, "keeperCost": null}, {"name": "Bennett Sousa", "mlbTeam": "HOU", "type": "pitcher", "role": "RP", "IP": 49.4, "W": 3, "ERA": 3.64, "WHIP": 1.218, "SV": 0, "SO": 55, "ADP": 999.0, "avgValue": 5.5, "keeperCost": null}, {"name": "Brant Hurter", "mlbTeam": "DET", "type": "pitcher", "role": "RP", "IP": 64.6, "W": 3, "ERA": 3.75, "WHIP": 1.227, "SV": 0, "SO": 63, "ADP": 999.0, "avgValue": 4.4, "keeperCost": null}, {"name": "Ryan Bergert", "mlbTeam": "KCR", "type": "pitcher", "role": "SP", "IP": 75.8, "W": 3, "ERA": 4.56, "WHIP": 1.38, "SV": 0, "SO": 68, "ADP": 999.0, "avgValue": -12.6, "keeperCost": null}, {"name": "Eduard Bazardo", "mlbTeam": "SEA", "type": "pitcher", "role": "RP", "IP": 66.0, "W": 3, "ERA": 3.72, "WHIP": 1.213, "SV": 1, "SO": 67, "ADP": 999.0, "avgValue": 5.9, "keeperCost": null}, {"name": "Erik Sabrowski", "mlbTeam": "CLE", "type": "pitcher", "role": "RP", "IP": 54.6, "W": 2, "ERA": 3.79, "WHIP": 1.32, "SV": 1, "SO": 67, "ADP": 999.0, "avgValue": 0.2, "keeperCost": null}, {"name": "Erick Fedde", "mlbTeam": "CHW", "type": "pitcher", "role": "SP", "IP": 110.1, "W": 6, "ERA": 5.06, "WHIP": 1.438, "SV": 0, "SO": 83, "ADP": 999.0, "avgValue": -27.2, "keeperCost": null}, {"name": "Stephen Kolek", "mlbTeam": "KCR", "type": "pitcher", "role": "SP", "IP": 90.7, "W": 5, "ERA": 4.32, "WHIP": 1.358, "SV": 0, "SO": 70, "ADP": 999.0, "avgValue": -8.7, "keeperCost": null}, {"name": "Travis Adams", "mlbTeam": "MIN", "type": "pitcher", "role": "SP", "IP": 74.6, "W": 4, "ERA": 4.59, "WHIP": 1.39, "SV": 0, "SO": 62, "ADP": 999.0, "avgValue": -11.0, "keeperCost": null}, {"name": "Luinder Avila", "mlbTeam": "KCR", "type": "pitcher", "role": "SP", "IP": 51.4, "W": 3, "ERA": 4.21, "WHIP": 1.364, "SV": 0, "SO": 53, "ADP": 999.0, "avgValue": -8.5, "keeperCost": null}, {"name": "John Schreiber", "mlbTeam": "KCR", "type": "pitcher", "role": "RP", "IP": 60.7, "W": 3, "ERA": 4.14, "WHIP": 1.305, "SV": 1, "SO": 56, "ADP": 999.0, "avgValue": -0.9, "keeperCost": null}, {"name": "Justin Slaten", "mlbTeam": "BOS", "type": "pitcher", "role": "RP", "IP": 54.9, "W": 3, "ERA": 4.01, "WHIP": 1.282, "SV": 1, "SO": 53, "ADP": 999.0, "avgValue": 1.9, "keeperCost": null}, {"name": "Keegan Akin", "mlbTeam": "BAL", "type": "pitcher", "role": "RP", "IP": 64.9, "W": 3, "ERA": 4.02, "WHIP": 1.252, "SV": 3, "SO": 65, "ADP": 999.0, "avgValue": 3.4, "keeperCost": null}, {"name": "Josh Sborz", "mlbTeam": "TEX", "type": "pitcher", "role": "RP", "IP": 47.1, "W": 2, "ERA": 4.18, "WHIP": 1.332, "SV": 0, "SO": 51, "ADP": 999.0, "avgValue": -1.0, "keeperCost": null}, {"name": "Danny Coulombe", "mlbTeam": "BOS", "type": "pitcher", "role": "RP", "IP": 45.7, "W": 2, "ERA": 3.86, "WHIP": 1.273, "SV": 0, "SO": 46, "ADP": 999.0, "avgValue": 2.1, "keeperCost": null}, {"name": "Caden Dana", "mlbTeam": "LAA", "type": "pitcher", "role": "SP", "IP": 96.6, "W": 5, "ERA": 5.07, "WHIP": 1.424, "SV": 0, "SO": 87, "ADP": 999.0, "avgValue": -22.4, "keeperCost": null}, {"name": "George Klassen", "mlbTeam": "LAA", "type": "pitcher", "role": "SP", "IP": 66.7, "W": 4, "ERA": 4.59, "WHIP": 1.393, "SV": 0, "SO": 71, "ADP": 999.0, "avgValue": -10.8, "keeperCost": null}, {"name": "Mason Englert", "mlbTeam": "TBR", "type": "pitcher", "role": "RP", "IP": 64.1, "W": 3, "ERA": 4.04, "WHIP": 1.239, "SV": 1, "SO": 60, "ADP": 999.0, "avgValue": 1.6, "keeperCost": null}, {"name": "Eric Lauer", "mlbTeam": "TOR", "type": "pitcher", "role": "SP", "IP": 74.1, "W": 4, "ERA": 4.22, "WHIP": 1.272, "SV": 0, "SO": 76, "ADP": 999.0, "avgValue": -2.2, "keeperCost": null}, {"name": "Kevin Kelly", "mlbTeam": "TBR", "type": "pitcher", "role": "RP", "IP": 48.5, "W": 3, "ERA": 3.95, "WHIP": 1.205, "SV": 0, "SO": 43, "ADP": 999.0, "avgValue": 4.2, "keeperCost": null}, {"name": "Paul Blackburn", "mlbTeam": "NYY", "type": "pitcher", "role": "SP", "IP": 70.2, "W": 3, "ERA": 4.53, "WHIP": 1.346, "SV": 0, "SO": 58, "ADP": 999.0, "avgValue": -8.8, "keeperCost": null}, {"name": "Eric Orze", "mlbTeam": "MIN", "type": "pitcher", "role": "RP", "IP": 60.4, "W": 3, "ERA": 4.11, "WHIP": 1.346, "SV": 1, "SO": 60, "ADP": 999.0, "avgValue": -2.9, "keeperCost": null}, {"name": "Gage Jump", "mlbTeam": "ATH", "type": "pitcher", "role": "SP", "IP": 64.8, "W": 6, "ERA": 4.31, "WHIP": 1.302, "SV": 0, "SO": 72, "ADP": 999.0, "avgValue": -2.3, "keeperCost": null}, {"name": "Clarke Schmidt", "mlbTeam": "NYY", "type": "pitcher", "role": "SP", "IP": 48.4, "W": 4, "ERA": 4.09, "WHIP": 1.259, "SV": 0, "SO": 62, "ADP": 999.0, "avgValue": -3.9, "keeperCost": null}, {"name": "Tyler Alexander", "mlbTeam": "TEX", "type": "pitcher", "role": "RP", "IP": 79.1, "W": 4, "ERA": 4.54, "WHIP": 1.252, "SV": 2, "SO": 66, "ADP": 999.0, "avgValue": -3.9, "keeperCost": null}, {"name": "Bryan King", "mlbTeam": "HOU", "type": "pitcher", "role": "RP", "IP": 63.4, "W": 3, "ERA": 3.79, "WHIP": 1.212, "SV": 1, "SO": 63, "ADP": 999.0, "avgValue": 6.3, "keeperCost": null}, {"name": "Steven Okert", "mlbTeam": "HOU", "type": "pitcher", "role": "RP", "IP": 60.5, "W": 3, "ERA": 3.94, "WHIP": 1.186, "SV": 0, "SO": 69, "ADP": 999.0, "avgValue": 5.0, "keeperCost": null}, {"name": "Kendry Rojas", "mlbTeam": "MIN", "type": "pitcher", "role": "SP", "IP": 52.8, "W": 3, "ERA": 4.12, "WHIP": 1.345, "SV": 0, "SO": 58, "ADP": 999.0, "avgValue": -7.7, "keeperCost": null}, {"name": "Yimi Garc\u00eda", "mlbTeam": "TOR", "type": "pitcher", "role": "RP", "IP": 49.5, "W": 3, "ERA": 3.77, "WHIP": 1.177, "SV": 4, "SO": 56, "ADP": 999.0, "avgValue": 7.4, "keeperCost": null}, {"name": "Drew Thorpe", "mlbTeam": "CHW", "type": "pitcher", "role": "SP", "IP": 54.7, "W": 3, "ERA": 4.74, "WHIP": 1.366, "SV": 0, "SO": 44, "ADP": 999.0, "avgValue": -8.5, "keeperCost": null}, {"name": "Tyler Anderson", "mlbTeam": "LAA", "type": "pitcher", "role": "SP", "IP": 104.5, "W": 5, "ERA": 4.83, "WHIP": 1.401, "SV": 0, "SO": 83, "ADP": 999.0, "avgValue": -21.6, "keeperCost": null}, {"name": "Tyler Holton", "mlbTeam": "DET", "type": "pitcher", "role": "RP", "IP": 72.8, "W": 4, "ERA": 3.58, "WHIP": 1.154, "SV": 1, "SO": 60, "ADP": 999.0, "avgValue": 10.9, "keeperCost": 1}, {"name": "Logan Allen", "mlbTeam": "CLE", "type": "pitcher", "role": "SP", "IP": 127.3, "W": 7, "ERA": 4.54, "WHIP": 1.4, "SV": 0, "SO": 104, "ADP": 999.0, "avgValue": -18.2, "keeperCost": null}, {"name": "Fernando Cruz", "mlbTeam": "NYY", "type": "pitcher", "role": "RP", "IP": 56.1, "W": 3, "ERA": 3.38, "WHIP": 1.205, "SV": 1, "SO": 76, "ADP": 999.0, "avgValue": 9.4, "keeperCost": null}, {"name": "Jonathan Cannon", "mlbTeam": "CHW", "type": "pitcher", "role": "SP", "IP": 108.7, "W": 5, "ERA": 4.84, "WHIP": 1.389, "SV": 0, "SO": 83, "ADP": 999.0, "avgValue": -21.9, "keeperCost": null}, {"name": "Davis Martin", "mlbTeam": "CHW", "type": "pitcher", "role": "SP", "IP": 144.6, "W": 7, "ERA": 4.78, "WHIP": 1.38, "SV": 0, "SO": 111, "ADP": 999.0, "avgValue": -24.5, "keeperCost": null}, {"name": "Aaron Civale", "mlbTeam": "ATH", "type": "pitcher", "role": "SP", "IP": 120.4, "W": 7, "ERA": 4.81, "WHIP": 1.331, "SV": 0, "SO": 105, "ADP": 999.0, "avgValue": -15.8, "keeperCost": null}, {"name": "David Festa", "mlbTeam": "MIN", "type": "pitcher", "role": "SP", "IP": 65.0, "W": 4, "ERA": 4.19, "WHIP": 1.286, "SV": 0, "SO": 71, "ADP": 999.0, "avgValue": -1.6, "keeperCost": null}, {"name": "Lance McCullers Jr.", "mlbTeam": "HOU", "type": "pitcher", "role": "SP", "IP": 87.5, "W": 5, "ERA": 4.44, "WHIP": 1.41, "SV": 0, "SO": 87, "ADP": 999.0, "avgValue": -11.3, "keeperCost": null}, {"name": "Drew Anderson", "mlbTeam": "DET", "type": "pitcher", "role": "SP", "IP": 94.3, "W": 5, "ERA": 3.95, "WHIP": 1.267, "SV": 0, "SO": 117, "ADP": 999.0, "avgValue": 1.0, "keeperCost": null}, {"name": "Ryan Weiss", "mlbTeam": "HOU", "type": "pitcher", "role": "SP", "IP": 101.5, "W": 6, "ERA": 4.24, "WHIP": 1.307, "SV": 0, "SO": 110, "ADP": 999.0, "avgValue": -4.9, "keeperCost": null}, {"name": "Patrick Sandoval", "mlbTeam": "BOS", "type": "pitcher", "role": "SP", "IP": 85.8, "W": 5, "ERA": 3.96, "WHIP": 1.377, "SV": 0, "SO": 80, "ADP": 999.0, "avgValue": -4.4, "keeperCost": null}, {"name": "Chase Silseth", "mlbTeam": "LAA", "type": "pitcher", "role": "RP", "IP": 55.8, "W": 2, "ERA": 4.17, "WHIP": 1.334, "SV": 0, "SO": 57, "ADP": 999.0, "avgValue": -3.8, "keeperCost": null}, {"name": "Gunnar Hoglund", "mlbTeam": "ATH", "type": "pitcher", "role": "SP", "IP": 59.1, "W": 3, "ERA": 4.87, "WHIP": 1.348, "SV": 0, "SO": 46, "ADP": 999.0, "avgValue": -9.5, "keeperCost": null}, {"name": "Cody Laweryson", "mlbTeam": "MIN", "type": "pitcher", "role": "RP", "IP": 32.1, "W": 2, "ERA": 4.28, "WHIP": 1.301, "SV": 0, "SO": 33, "ADP": 999.0, "avgValue": -3.8, "keeperCost": null}, {"name": "Anthony Banda", "mlbTeam": "MIN", "type": "pitcher", "role": "RP", "IP": 55.7, "W": 3, "ERA": 4.4, "WHIP": 1.382, "SV": 0, "SO": 53, "ADP": 999.0, "avgValue": -6.5, "keeperCost": null}, {"name": "Ryan Watson", "mlbTeam": "BOS", "type": "pitcher", "role": "RP", "IP": 39.9, "W": 3, "ERA": 4.22, "WHIP": 1.335, "SV": 0, "SO": 38, "ADP": 999.0, "avgValue": -4.1, "keeperCost": null}, {"name": "Yerry De los Santos", "mlbTeam": "NYY", "type": "pitcher", "role": "RP", "IP": 44.3, "W": 2, "ERA": 4.05, "WHIP": 1.342, "SV": 0, "SO": 37, "ADP": 999.0, "avgValue": -1.8, "keeperCost": null}, {"name": "Grant Wolfram", "mlbTeam": "BAL", "type": "pitcher", "role": "RP", "IP": 47.8, "W": 3, "ERA": 4.25, "WHIP": 1.396, "SV": 0, "SO": 46, "ADP": 999.0, "avgValue": -4.1, "keeperCost": null}, {"name": "Tanner Houck", "mlbTeam": "BOS", "type": "pitcher", "role": "SP", "IP": 40.8, "W": 5, "ERA": 4.26, "WHIP": 1.311, "SV": 0, "SO": 68, "ADP": 999.0, "avgValue": -8.4, "keeperCost": null}, {"name": "Carlos Vargas", "mlbTeam": "SEA", "type": "pitcher", "role": "RP", "IP": 58.8, "W": 3, "ERA": 4.06, "WHIP": 1.339, "SV": 0, "SO": 45, "ADP": 999.0, "avgValue": -2.4, "keeperCost": null}, {"name": "Jack Perkins", "mlbTeam": "ATH", "type": "pitcher", "role": "RP", "IP": 44.7, "W": 3, "ERA": 3.91, "WHIP": 1.265, "SV": 0, "SO": 65, "ADP": 999.0, "avgValue": 2.7, "keeperCost": null}, {"name": "Nick Mears", "mlbTeam": "KCR", "type": "pitcher", "role": "RP", "IP": 56.5, "W": 3, "ERA": 4.18, "WHIP": 1.322, "SV": 0, "SO": 54, "ADP": 999.0, "avgValue": -2.2, "keeperCost": null}, {"name": "Jason Alexander", "mlbTeam": "HOU", "type": "pitcher", "role": "SP", "IP": 68.4, "W": 4, "ERA": 4.76, "WHIP": 1.42, "SV": 0, "SO": 62, "ADP": 999.0, "avgValue": -14.1, "keeperCost": null}, {"name": "Kervin Castro", "mlbTeam": "NYY", "type": "pitcher", "role": "RP", "IP": 34.5, "W": 2, "ERA": 4.28, "WHIP": 1.35, "SV": 0, "SO": 34, "ADP": 999.0, "avgValue": -7.4, "keeperCost": null}, {"name": "Peyton Pallette", "mlbTeam": "CLE", "type": "pitcher", "role": "RP", "IP": 50.8, "W": 2, "ERA": 4.34, "WHIP": 1.338, "SV": 0, "SO": 53, "ADP": 999.0, "avgValue": -4.3, "keeperCost": null}, {"name": "Enyel De Los Santos", "mlbTeam": "HOU", "type": "pitcher", "role": "RP", "IP": 59.6, "W": 3, "ERA": 4.2, "WHIP": 1.281, "SV": 0, "SO": 58, "ADP": 999.0, "avgValue": -0.5, "keeperCost": null}, {"name": "Sean Newcomb", "mlbTeam": "CHW", "type": "pitcher", "role": "RP", "IP": 71.2, "W": 3, "ERA": 4.14, "WHIP": 1.343, "SV": 1, "SO": 68, "ADP": 999.0, "avgValue": -4.0, "keeperCost": null}, {"name": "Tim Herrin", "mlbTeam": "CLE", "type": "pitcher", "role": "RP", "IP": 54.0, "W": 3, "ERA": 3.82, "WHIP": 1.323, "SV": 0, "SO": 56, "ADP": 999.0, "avgValue": 1.9, "keeperCost": null}, {"name": "Connor Brogdon", "mlbTeam": "CLE", "type": "pitcher", "role": "RP", "IP": 53.2, "W": 2, "ERA": 4.29, "WHIP": 1.332, "SV": 0, "SO": 54, "ADP": 999.0, "avgValue": -3.9, "keeperCost": null}, {"name": "Casey Legumina", "mlbTeam": "SEA", "type": "pitcher", "role": "RP", "IP": 52.5, "W": 3, "ERA": 4.11, "WHIP": 1.294, "SV": 0, "SO": 52, "ADP": 999.0, "avgValue": 0.1, "keeperCost": null}, {"name": "Yennier Cano", "mlbTeam": "BAL", "type": "pitcher", "role": "RP", "IP": 58.7, "W": 4, "ERA": 3.84, "WHIP": 1.316, "SV": 1, "SO": 53, "ADP": 999.0, "avgValue": 2.7, "keeperCost": null}, {"name": "Brenan Hanifee", "mlbTeam": "DET", "type": "pitcher", "role": "RP", "IP": 60.7, "W": 3, "ERA": 3.99, "WHIP": 1.318, "SV": 0, "SO": 44, "ADP": 999.0, "avgValue": -1.6, "keeperCost": null}, {"name": "Matt Festa", "mlbTeam": "CLE", "type": "pitcher", "role": "RP", "IP": 56.9, "W": 3, "ERA": 4.24, "WHIP": 1.289, "SV": 0, "SO": 56, "ADP": 999.0, "avgValue": -0.9, "keeperCost": null}, {"name": "Ryan Zeferjahn", "mlbTeam": "LAA", "type": "pitcher", "role": "RP", "IP": 57.4, "W": 3, "ERA": 4.36, "WHIP": 1.378, "SV": 1, "SO": 64, "ADP": 999.0, "avgValue": -5.1, "keeperCost": null}, {"name": "Jakob Junis", "mlbTeam": "TEX", "type": "pitcher", "role": "RP", "IP": 65.9, "W": 3, "ERA": 4.17, "WHIP": 1.231, "SV": 1, "SO": 56, "ADP": 999.0, "avgValue": 0.8, "keeperCost": null}, {"name": "Jedixson Paez", "mlbTeam": "CHW", "type": "pitcher", "role": "RP", "IP": 50.3, "W": 3, "ERA": 4.3, "WHIP": 1.275, "SV": 0, "SO": 47, "ADP": 999.0, "avgValue": -5.8, "keeperCost": null}, {"name": "Andrew Chafin", "mlbTeam": "MIN", "type": "pitcher", "role": "RP", "IP": 47.5, "W": 2, "ERA": 4.24, "WHIP": 1.426, "SV": 0, "SO": 51, "ADP": 999.0, "avgValue": -5.7, "keeperCost": null}, {"name": "Alex Lange", "mlbTeam": "KCR", "type": "pitcher", "role": "RP", "IP": 46.1, "W": 2, "ERA": 4.14, "WHIP": 1.417, "SV": 0, "SO": 49, "ADP": 999.0, "avgValue": -3.3, "keeperCost": null}, {"name": "Cole Wilcox", "mlbTeam": "SEA", "type": "pitcher", "role": "RP", "IP": 42.9, "W": 4, "ERA": 4.36, "WHIP": 1.356, "SV": 0, "SO": 49, "ADP": 999.0, "avgValue": -15.4, "keeperCost": null}, {"name": "Sam Bachman", "mlbTeam": "LAA", "type": "pitcher", "role": "RP", "IP": 47.8, "W": 2, "ERA": 4.36, "WHIP": 1.44, "SV": 1, "SO": 42, "ADP": 999.0, "avgValue": -6.6, "keeperCost": null}, {"name": "Miguel Ullola", "mlbTeam": "HOU", "type": "pitcher", "role": "SP", "IP": 39.4, "W": 5, "ERA": 4.4, "WHIP": 1.435, "SV": 0, "SO": 91, "ADP": 999.0, "avgValue": -22.5, "keeperCost": null}, {"name": "Colin Holderman", "mlbTeam": "CLE", "type": "pitcher", "role": "RP", "IP": 42.9, "W": 2, "ERA": 4.17, "WHIP": 1.352, "SV": 0, "SO": 40, "ADP": 999.0, "avgValue": -1.9, "keeperCost": null}, {"name": "Mitch Farris", "mlbTeam": "LAA", "type": "pitcher", "role": "SP", "IP": 51.1, "W": 4, "ERA": 4.95, "WHIP": 1.424, "SV": 0, "SO": 91, "ADP": 999.0, "avgValue": -35.5, "keeperCost": null}, {"name": "Brandon Walter", "mlbTeam": "HOU", "type": "pitcher", "role": "RP", "IP": 26.4, "W": 3, "ERA": 3.94, "WHIP": 1.209, "SV": 0, "SO": 51, "ADP": 999.0, "avgValue": 1.1, "keeperCost": null}, {"name": "Zack Kelly", "mlbTeam": "BOS", "type": "pitcher", "role": "RP", "IP": 56.8, "W": 3, "ERA": 4.36, "WHIP": 1.386, "SV": 0, "SO": 54, "ADP": 999.0, "avgValue": -6.2, "keeperCost": null}, {"name": "Steven Cruz", "mlbTeam": "KCR", "type": "pitcher", "role": "RP", "IP": 46.0, "W": 2, "ERA": 4.27, "WHIP": 1.359, "SV": 0, "SO": 43, "ADP": 999.0, "avgValue": -3.8, "keeperCost": null}, {"name": "Marco Raya", "mlbTeam": "MIN", "type": "pitcher", "role": "SP", "IP": 45.5, "W": 3, "ERA": 4.65, "WHIP": 1.439, "SV": 0, "SO": 60, "ADP": 999.0, "avgValue": -31.8, "keeperCost": null}, {"name": "Mitch Spence", "mlbTeam": "KCR", "type": "pitcher", "role": "SP", "IP": 53.5, "W": 4, "ERA": 4.44, "WHIP": 1.326, "SV": 0, "SO": 73, "ADP": 999.0, "avgValue": -19.1, "keeperCost": null}, {"name": "Steven Wilson", "mlbTeam": "TBR", "type": "pitcher", "role": "RP", "IP": 46.9, "W": 2, "ERA": 4.56, "WHIP": 1.321, "SV": 0, "SO": 46, "ADP": 999.0, "avgValue": -5.0, "keeperCost": null}, {"name": "Zak Kent", "mlbTeam": "MIN", "type": "pitcher", "role": "RP", "IP": 36.1, "W": 2, "ERA": 4.32, "WHIP": 1.371, "SV": 0, "SO": 40, "ADP": 999.0, "avgValue": -9.5, "keeperCost": null}, {"name": "Tyler Gilbert", "mlbTeam": "CHW", "type": "pitcher", "role": "RP", "IP": 41.4, "W": 2, "ERA": 4.58, "WHIP": 1.361, "SV": 0, "SO": 39, "ADP": 999.0, "avgValue": -8.8, "keeperCost": null}, {"name": "Jalen Beeks", "mlbTeam": "TEX", "type": "pitcher", "role": "RP", "IP": 52.5, "W": 3, "ERA": 3.97, "WHIP": 1.348, "SV": 0, "SO": 47, "ADP": 999.0, "avgValue": -0.0, "keeperCost": null}, {"name": "Josh Simpson", "mlbTeam": "SEA", "type": "pitcher", "role": "RP", "IP": 31.2, "W": 3, "ERA": 4.19, "WHIP": 1.385, "SV": 0, "SO": 41, "ADP": 999.0, "avgValue": -10.3, "keeperCost": null}, {"name": "Adam Macko", "mlbTeam": "TOR", "type": "pitcher", "role": "SP", "IP": 36.2, "W": 4, "ERA": 4.52, "WHIP": 1.372, "SV": 0, "SO": 51, "ADP": 999.0, "avgValue": -16.1, "keeperCost": null}, {"name": "Mike Vasil", "mlbTeam": "CHW", "type": "pitcher", "role": "RP", "IP": 59.9, "W": 4, "ERA": 4.32, "WHIP": 1.376, "SV": 0, "SO": 74, "ADP": 999.0, "avgValue": -10.0, "keeperCost": null}, {"name": "Roddery Mu\u00f1oz", "mlbTeam": "HOU", "type": "pitcher", "role": "RP", "IP": 63.1, "W": 3, "ERA": 4.56, "WHIP": 1.392, "SV": 0, "SO": 69, "ADP": 999.0, "avgValue": -9.9, "keeperCost": null}, {"name": "Cole Winn", "mlbTeam": "TEX", "type": "pitcher", "role": "RP", "IP": 66.7, "W": 3, "ERA": 4.5, "WHIP": 1.408, "SV": 5, "SO": 58, "ADP": 999.0, "avgValue": -8.2, "keeperCost": null}, {"name": "Angel Bastardo", "mlbTeam": "TOR", "type": "pitcher", "role": "SP", "IP": 38.8, "W": 2, "ERA": 4.24, "WHIP": 1.38, "SV": 0, "SO": 52, "ADP": 999.0, "avgValue": -18.3, "keeperCost": null}, {"name": "Brandon Eisert", "mlbTeam": "CHW", "type": "pitcher", "role": "RP", "IP": 51.6, "W": 3, "ERA": 4.21, "WHIP": 1.293, "SV": 0, "SO": 53, "ADP": 999.0, "avgValue": -1.5, "keeperCost": null}, {"name": "Hunter Bigge", "mlbTeam": "TBR", "type": "pitcher", "role": "RP", "IP": 44.9, "W": 2, "ERA": 4.19, "WHIP": 1.355, "SV": 0, "SO": 47, "ADP": 999.0, "avgValue": -3.5, "keeperCost": null}, {"name": "Chase Lee", "mlbTeam": "TOR", "type": "pitcher", "role": "RP", "IP": 37.8, "W": 2, "ERA": 3.88, "WHIP": 1.227, "SV": 0, "SO": 44, "ADP": 999.0, "avgValue": 2.2, "keeperCost": null}, {"name": "Jayden Murray", "mlbTeam": "HOU", "type": "pitcher", "role": "RP", "IP": 44.1, "W": 2, "ERA": 4.46, "WHIP": 1.355, "SV": 0, "SO": 43, "ADP": 999.0, "avgValue": -6.8, "keeperCost": null}, {"name": "Rico Garcia", "mlbTeam": "BAL", "type": "pitcher", "role": "RP", "IP": 54.0, "W": 2, "ERA": 4.3, "WHIP": 1.343, "SV": 0, "SO": 56, "ADP": 999.0, "avgValue": -4.7, "keeperCost": null}, {"name": "Wikelman Gonz\u00e1lez", "mlbTeam": "CHW", "type": "pitcher", "role": "SP", "IP": 51.7, "W": 2, "ERA": 4.82, "WHIP": 1.5, "SV": 0, "SO": 52, "ADP": 999.0, "avgValue": -15.3, "keeperCost": null}, {"name": "Luis Curvelo", "mlbTeam": "TEX", "type": "pitcher", "role": "RP", "IP": 38.5, "W": 2, "ERA": 4.59, "WHIP": 1.336, "SV": 0, "SO": 38, "ADP": 999.0, "avgValue": -12.4, "keeperCost": null}, {"name": "Prelander Berroa", "mlbTeam": "CHW", "type": "pitcher", "role": "RP", "IP": 38.1, "W": 2, "ERA": 4.44, "WHIP": 1.458, "SV": 0, "SO": 44, "ADP": 999.0, "avgValue": -18.7, "keeperCost": null}, {"name": "Bailey Horn", "mlbTeam": "DET", "type": "pitcher", "role": "RP", "IP": 40.0, "W": 2, "ERA": 4.35, "WHIP": 1.415, "SV": 0, "SO": 38, "ADP": 999.0, "avgValue": -6.7, "keeperCost": null}, {"name": "Eli Morgan", "mlbTeam": "KCR", "type": "pitcher", "role": "RP", "IP": 31.0, "W": 1, "ERA": 4.51, "WHIP": 1.312, "SV": 0, "SO": 29, "ADP": 999.0, "avgValue": -3.8, "keeperCost": null}, {"name": "Ryan Webb", "mlbTeam": "CLE", "type": "pitcher", "role": "SP", "IP": 39.7, "W": 4, "ERA": 4.57, "WHIP": 1.445, "SV": 0, "SO": 77, "ADP": 999.0, "avgValue": -25.6, "keeperCost": null}, {"name": "Jordan Hicks", "mlbTeam": "CHW", "type": "pitcher", "role": "RP", "IP": 63.3, "W": 3, "ERA": 4.31, "WHIP": 1.411, "SV": 2, "SO": 58, "ADP": 999.0, "avgValue": -8.0, "keeperCost": null}, {"name": "Ryan Brasier", "mlbTeam": "TEX", "type": "pitcher", "role": "RP", "IP": 41.5, "W": 2, "ERA": 4.18, "WHIP": 1.245, "SV": 0, "SO": 36, "ADP": 999.0, "avgValue": 0.3, "keeperCost": null}, {"name": "Ryan Borucki", "mlbTeam": "CHW", "type": "pitcher", "role": "RP", "IP": 34.3, "W": 2, "ERA": 4.0, "WHIP": 1.332, "SV": 0, "SO": 40, "ADP": 999.0, "avgValue": -4.3, "keeperCost": null}, {"name": "Carlos Hern\u00e1ndez", "mlbTeam": "CLE", "type": "pitcher", "role": "RP", "IP": 30.9, "W": 2, "ERA": 4.31, "WHIP": 1.363, "SV": 0, "SO": 41, "ADP": 999.0, "avgValue": -11.3, "keeperCost": null}, {"name": "Nate Pearson", "mlbTeam": "HOU", "type": "pitcher", "role": "RP", "IP": 49.3, "W": 2, "ERA": 4.48, "WHIP": 1.366, "SV": 0, "SO": 50, "ADP": 999.0, "avgValue": -6.1, "keeperCost": null}, {"name": "Sean Guenther", "mlbTeam": "DET", "type": "pitcher", "role": "RP", "IP": 24.5, "W": 2, "ERA": 4.07, "WHIP": 1.319, "SV": 0, "SO": 25, "ADP": 999.0, "avgValue": -2.6, "keeperCost": null}, {"name": "Manuel Rodr\u00edguez", "mlbTeam": "TBR", "type": "pitcher", "role": "RP", "IP": 23.6, "W": 2, "ERA": 3.9, "WHIP": 1.269, "SV": 0, "SO": 28, "ADP": 999.0, "avgValue": 0.7, "keeperCost": null}, {"name": "Dylan Smith", "mlbTeam": "DET", "type": "pitcher", "role": "RP", "IP": 34.0, "W": 2, "ERA": 4.4, "WHIP": 1.365, "SV": 0, "SO": 35, "ADP": 999.0, "avgValue": -10.0, "keeperCost": null}, {"name": "Jackson Jobe", "mlbTeam": "DET", "type": "pitcher", "role": "SP", "IP": 29.3, "W": 3, "ERA": 4.88, "WHIP": 1.452, "SV": 0, "SO": 52, "ADP": 999.0, "avgValue": -27.3, "keeperCost": null}, {"name": "Chris Murphy", "mlbTeam": "CHW", "type": "pitcher", "role": "RP", "IP": 57.6, "W": 2, "ERA": 4.37, "WHIP": 1.402, "SV": 0, "SO": 55, "ADP": 999.0, "avgValue": -7.9, "keeperCost": null}, {"name": "Eric Cerantola", "mlbTeam": "KCR", "type": "pitcher", "role": "RP", "IP": 26.2, "W": 2, "ERA": 4.51, "WHIP": 1.41, "SV": 0, "SO": 42, "ADP": 999.0, "avgValue": -14.5, "keeperCost": null}, {"name": "Eduarniel N\u00fa\u00f1ez", "mlbTeam": "ATH", "type": "pitcher", "role": "RP", "IP": 49.2, "W": 2, "ERA": 4.53, "WHIP": 1.494, "SV": 0, "SO": 50, "ADP": 999.0, "avgValue": -9.7, "keeperCost": null}, {"name": "Michel Ota\u00f1ez", "mlbTeam": "TEX", "type": "pitcher", "role": "RP", "IP": 26.5, "W": 2, "ERA": 4.13, "WHIP": 1.369, "SV": 0, "SO": 40, "ADP": 999.0, "avgValue": -4.4, "keeperCost": null}, {"name": "Angel Chivilli", "mlbTeam": "NYY", "type": "pitcher", "role": "RP", "IP": 39.2, "W": 2, "ERA": 4.54, "WHIP": 1.36, "SV": 0, "SO": 44, "ADP": 999.0, "avgValue": -16.2, "keeperCost": null}, {"name": "Greg Weissert", "mlbTeam": "BOS", "type": "pitcher", "role": "RP", "IP": 62.5, "W": 4, "ERA": 4.32, "WHIP": 1.335, "SV": 1, "SO": 55, "ADP": 999.0, "avgValue": -2.3, "keeperCost": null}, {"name": "Emiliano Teodo", "mlbTeam": "TEX", "type": "pitcher", "role": "RP", "IP": 28.6, "W": 2, "ERA": 4.48, "WHIP": 1.415, "SV": 0, "SO": 44, "ADP": 999.0, "avgValue": -15.4, "keeperCost": null}, {"name": "James McArthur", "mlbTeam": "KCR", "type": "pitcher", "role": "RP", "IP": 35.1, "W": 2, "ERA": 4.25, "WHIP": 1.338, "SV": 0, "SO": 33, "ADP": 999.0, "avgValue": -4.4, "keeperCost": null}, {"name": "Gavin Collyer", "mlbTeam": "TEX", "type": "pitcher", "role": "RP", "IP": 33.8, "W": 2, "ERA": 5.0, "WHIP": 1.466, "SV": 0, "SO": 44, "ADP": 999.0, "avgValue": -23.5, "keeperCost": null}, {"name": "Henry Baez", "mlbTeam": "ATH", "type": "pitcher", "role": "SP", "IP": 42.7, "W": 3, "ERA": 4.39, "WHIP": 1.373, "SV": 0, "SO": 62, "ADP": 999.0, "avgValue": -22.0, "keeperCost": null}, {"name": "Yosver Zulueta", "mlbTeam": "SEA", "type": "pitcher", "role": "RP", "IP": 39.9, "W": 2, "ERA": 3.98, "WHIP": 1.343, "SV": 0, "SO": 50, "ADP": 999.0, "avgValue": -2.2, "keeperCost": null}, {"name": "Yariel Rodr\u00edguez", "mlbTeam": "TOR", "type": "pitcher", "role": "RP", "IP": 48.7, "W": 2, "ERA": 4.19, "WHIP": 1.341, "SV": 0, "SO": 54, "ADP": 999.0, "avgValue": -3.4, "keeperCost": null}, {"name": "Brady Basso", "mlbTeam": "ATH", "type": "pitcher", "role": "RP", "IP": 49.4, "W": 3, "ERA": 4.29, "WHIP": 1.318, "SV": 0, "SO": 48, "ADP": 999.0, "avgValue": -5.0, "keeperCost": null}, {"name": "Domingo Gonzalez", "mlbTeam": "SEA", "type": "pitcher", "role": "RP", "IP": 31.0, "W": 2, "ERA": 4.3, "WHIP": 1.345, "SV": 0, "SO": 39, "ADP": 999.0, "avgValue": -9.7, "keeperCost": null}, {"name": "Dane Dunning", "mlbTeam": "SEA", "type": "pitcher", "role": "SP", "IP": 45.7, "W": 3, "ERA": 4.3, "WHIP": 1.307, "SV": 0, "SO": 70, "ADP": 999.0, "avgValue": -13.1, "keeperCost": null}, {"name": "Cal Quantrill", "mlbTeam": "TEX", "type": "pitcher", "role": "SP", "IP": 49.1, "W": 5, "ERA": 5.13, "WHIP": 1.354, "SV": 0, "SO": 73, "ADP": 999.0, "avgValue": -31.2, "keeperCost": null}, {"name": "Austin Gomber", "mlbTeam": "TEX", "type": "pitcher", "role": "SP", "IP": 44.4, "W": 3, "ERA": 5.15, "WHIP": 1.322, "SV": 0, "SO": 59, "ADP": 999.0, "avgValue": -27.2, "keeperCost": null}, {"name": "Lazaro Estrada", "mlbTeam": "TOR", "type": "pitcher", "role": "SP", "IP": 43.9, "W": 3, "ERA": 4.51, "WHIP": 1.291, "SV": 0, "SO": 58, "ADP": 999.0, "avgValue": -15.8, "keeperCost": null}, {"name": "Cole Sulser", "mlbTeam": "TBR", "type": "pitcher", "role": "RP", "IP": 50.3, "W": 2, "ERA": 4.22, "WHIP": 1.319, "SV": 0, "SO": 46, "ADP": 999.0, "avgValue": -2.6, "keeperCost": null}, {"name": "F\u00e9lix Bautista", "mlbTeam": "BAL", "type": "pitcher", "role": "RP", "IP": 19.5, "W": 2, "ERA": 3.36, "WHIP": 1.167, "SV": 0, "SO": 37, "ADP": 999.0, "avgValue": 8.2, "keeperCost": null}, {"name": "Jose Corniell", "mlbTeam": "TEX", "type": "pitcher", "role": "SP", "IP": 25.9, "W": 2, "ERA": 4.52, "WHIP": 1.248, "SV": 0, "SO": 38, "ADP": 999.0, "avgValue": -4.9, "keeperCost": null}, {"name": "Tayler Saucedo", "mlbTeam": "LAA", "type": "pitcher", "role": "RP", "IP": 27.3, "W": 1, "ERA": 4.55, "WHIP": 1.439, "SV": 0, "SO": 24, "ADP": 999.0, "avgValue": null, "keeperCost": null}, {"name": "Ryan Loutos", "mlbTeam": "SEA", "type": "pitcher", "role": "RP", "IP": 32.3, "W": 2, "ERA": 4.48, "WHIP": 1.398, "SV": 0, "SO": 35, "ADP": 999.0, "avgValue": -10.8, "keeperCost": null}, {"name": "Nick Hernandez", "mlbTeam": "ATH", "type": "pitcher", "role": "RP", "IP": 21.3, "W": 3, "ERA": 4.59, "WHIP": 1.333, "SV": 0, "SO": 45, "ADP": 999.0, "avgValue": -5.7, "keeperCost": null}, {"name": "Matt Bowman", "mlbTeam": "MIN", "type": "pitcher", "role": "RP", "IP": 21.7, "W": 2, "ERA": 4.61, "WHIP": 1.378, "SV": 0, "SO": 34, "ADP": 999.0, "avgValue": -7.8, "keeperCost": null}, {"name": "Guillo Zu\u00f1iga", "mlbTeam": "SEA", "type": "pitcher", "role": "RP", "IP": 19.3, "W": 2, "ERA": 4.63, "WHIP": 1.395, "SV": 0, "SO": 31, "ADP": 999.0, "avgValue": -11.2, "keeperCost": null}, {"name": "Jorge Alcala", "mlbTeam": "TOR", "type": "pitcher", "role": "RP", "IP": 24.5, "W": 1, "ERA": 4.6, "WHIP": 1.344, "SV": 0, "SO": 46, "ADP": 999.0, "avgValue": -12.7, "keeperCost": null}, {"name": "Jesse Scholtens", "mlbTeam": "TBR", "type": "pitcher", "role": "RP", "IP": 47.8, "W": 2, "ERA": 4.49, "WHIP": 1.349, "SV": 0, "SO": 48, "ADP": 999.0, "avgValue": -6.4, "keeperCost": null}, {"name": "Dylan Coleman", "mlbTeam": "NYY", "type": "pitcher", "role": "RP", "IP": 16.1, "W": 2, "ERA": 5.14, "WHIP": 1.602, "SV": 0, "SO": 27, "ADP": 999.0, "avgValue": -18.1, "keeperCost": null}, {"name": "Sam Aldegheri", "mlbTeam": "LAA", "type": "pitcher", "role": "SP", "IP": 61.8, "W": 4, "ERA": 5.46, "WHIP": 1.513, "SV": 0, "SO": 69, "ADP": 999.0, "avgValue": -24.5, "keeperCost": null}, {"name": "Jayvien Sandridge", "mlbTeam": "LAA", "type": "pitcher", "role": "RP", "IP": 29.5, "W": 2, "ERA": 4.69, "WHIP": 1.524, "SV": 0, "SO": 36, "ADP": 999.0, "avgValue": -15.9, "keeperCost": null}, {"name": "Blas Casta\u00f1o", "mlbTeam": "SEA", "type": "pitcher", "role": "SP", "IP": 42.0, "W": 4, "ERA": 4.65, "WHIP": 1.385, "SV": 0, "SO": 64, "ADP": 999.0, "avgValue": -25.4, "keeperCost": null}, {"name": "Angel Perdomo", "mlbTeam": "LAA", "type": "pitcher", "role": "RP", "IP": 13.1, "W": 1, "ERA": 4.83, "WHIP": 1.489, "SV": 0, "SO": 23, "ADP": 999.0, "avgValue": null, "keeperCost": null}, {"name": "Daniel Lynch IV", "mlbTeam": "KCR", "type": "pitcher", "role": "RP", "IP": 71.6, "W": 3, "ERA": 4.4, "WHIP": 1.361, "SV": 0, "SO": 59, "ADP": 999.0, "avgValue": -8.6, "keeperCost": null}, {"name": "Colin Poche", "mlbTeam": "DET", "type": "pitcher", "role": "RP", "IP": 22.3, "W": 2, "ERA": 4.53, "WHIP": 1.352, "SV": 0, "SO": 27, "ADP": 999.0, "avgValue": -4.3, "keeperCost": null}, {"name": "Julian Merryweather", "mlbTeam": "MIN", "type": "pitcher", "role": "RP", "IP": 16.0, "W": 1, "ERA": 4.57, "WHIP": 1.418, "SV": 0, "SO": 34, "ADP": 999.0, "avgValue": -9.8, "keeperCost": null}, {"name": "Logan VanWey", "mlbTeam": "HOU", "type": "pitcher", "role": "RP", "IP": 19.0, "W": 2, "ERA": 4.58, "WHIP": 1.46, "SV": 0, "SO": 36, "ADP": 999.0, "avgValue": -13.5, "keeperCost": null}, {"name": "Ky Bush", "mlbTeam": "CHW", "type": "pitcher", "role": "SP", "IP": 30.5, "W": 3, "ERA": 5.16, "WHIP": 1.522, "SV": 0, "SO": 42, "ADP": 999.0, "avgValue": -30.3, "keeperCost": null}, {"name": "Trevor Stephan", "mlbTeam": "CLE", "type": "pitcher", "role": "RP", "IP": 23.5, "W": 2, "ERA": 4.32, "WHIP": 1.347, "SV": 0, "SO": 28, "ADP": 999.0, "avgValue": -2.1, "keeperCost": null}, {"name": "Jake Bloss", "mlbTeam": "TOR", "type": "pitcher", "role": "SP", "IP": 29.2, "W": 3, "ERA": 4.69, "WHIP": 1.431, "SV": 0, "SO": 45, "ADP": 999.0, "avgValue": -19.6, "keeperCost": null}, {"name": "Jake Miller", "mlbTeam": "CLE", "type": "pitcher", "role": "RP", "IP": 24.5, "W": 3, "ERA": 4.49, "WHIP": 1.406, "SV": 0, "SO": 29, "ADP": 999.0, "avgValue": -8.4, "keeperCost": null}, {"name": "Dom Hamel", "mlbTeam": "NYY", "type": "pitcher", "role": "SP", "IP": 35.7, "W": 4, "ERA": 4.86, "WHIP": 1.376, "SV": 0, "SO": 67, "ADP": 999.0, "avgValue": -20.8, "keeperCost": null}, {"name": "Brent Suter", "mlbTeam": "LAA", "type": "pitcher", "role": "RP", "IP": 60.0, "W": 2, "ERA": 4.53, "WHIP": 1.358, "SV": 0, "SO": 45, "ADP": 999.0, "avgValue": -8.7, "keeperCost": null}, {"name": "Tanner Rainey", "mlbTeam": "DET", "type": "pitcher", "role": "RP", "IP": 22.1, "W": 1, "ERA": 4.47, "WHIP": 1.4, "SV": 0, "SO": 32, "ADP": 999.0, "avgValue": -11.4, "keeperCost": null}, {"name": "Colton Gordon", "mlbTeam": "HOU", "type": "pitcher", "role": "SP", "IP": 60.7, "W": 4, "ERA": 4.35, "WHIP": 1.282, "SV": 0, "SO": 79, "ADP": 999.0, "avgValue": -13.2, "keeperCost": null}, {"name": "Rafael Montero", "mlbTeam": "NYY", "type": "pitcher", "role": "RP", "IP": 35.1, "W": 2, "ERA": 4.41, "WHIP": 1.412, "SV": 0, "SO": 35, "ADP": 999.0, "avgValue": -13.8, "keeperCost": null}, {"name": "Scott Barlow", "mlbTeam": "ATH", "type": "pitcher", "role": "RP", "IP": 56.6, "W": 3, "ERA": 4.39, "WHIP": 1.381, "SV": 3, "SO": 60, "ADP": 999.0, "avgValue": -4.0, "keeperCost": null}, {"name": "J.P. France", "mlbTeam": "HOU", "type": "pitcher", "role": "RP", "IP": 33.0, "W": 4, "ERA": 4.32, "WHIP": 1.395, "SV": 0, "SO": 58, "ADP": 999.0, "avgValue": -8.9, "keeperCost": null}, {"name": "Konnor Pilkington", "mlbTeam": "DET", "type": "pitcher", "role": "RP", "IP": 35.1, "W": 2, "ERA": 4.64, "WHIP": 1.461, "SV": 0, "SO": 53, "ADP": 999.0, "avgValue": -24.1, "keeperCost": null}, {"name": "Colin Selby", "mlbTeam": "BAL", "type": "pitcher", "role": "RP", "IP": 41.9, "W": 2, "ERA": 4.21, "WHIP": 1.373, "SV": 0, "SO": 42, "ADP": 999.0, "avgValue": -2.9, "keeperCost": null}, {"name": "Jose Espada", "mlbTeam": "BAL", "type": "pitcher", "role": "RP", "IP": 27.5, "W": 2, "ERA": 4.53, "WHIP": 1.389, "SV": 0, "SO": 39, "ADP": 999.0, "avgValue": -11.5, "keeperCost": null}, {"name": "H\u00e9ctor Neris", "mlbTeam": "KCR", "type": "pitcher", "role": "RP", "IP": 25.5, "W": 2, "ERA": 4.45, "WHIP": 1.374, "SV": 0, "SO": 31, "ADP": 999.0, "avgValue": -6.3, "keeperCost": null}, {"name": "Tom Cosgrove", "mlbTeam": "HOU", "type": "pitcher", "role": "RP", "IP": 24.1, "W": 2, "ERA": 4.61, "WHIP": 1.371, "SV": 0, "SO": 34, "ADP": 999.0, "avgValue": -8.2, "keeperCost": null}, {"name": "Cody Bradford", "mlbTeam": "TEX", "type": "pitcher", "role": "SP", "IP": 71.9, "W": 4, "ERA": 4.2, "WHIP": 1.198, "SV": 0, "SO": 63, "ADP": 999.0, "avgValue": 2.4, "keeperCost": null}, {"name": "Sean Burke", "mlbTeam": "CHW", "type": "pitcher", "role": "SP", "IP": 136.2, "W": 7, "ERA": 4.69, "WHIP": 1.379, "SV": 0, "SO": 127, "ADP": 999.0, "avgValue": -22.3, "keeperCost": null}, {"name": "Dean Kremer", "mlbTeam": "BAL", "type": "pitcher", "role": "SP", "IP": 137.9, "W": 8, "ERA": 4.42, "WHIP": 1.308, "SV": 0, "SO": 116, "ADP": 999.0, "avgValue": -9.7, "keeperCost": null}, {"name": "nan", "mlbTeam": "nan", "type": "pitcher", "role": "nan", "IP": 0, "W": 0, "ERA": 0.0, "WHIP": 0.0, "SV": 0, "SO": 0, "ADP": 999, "avgValue": null, "keeperCost": null}, {"name": "nan", "mlbTeam": "nan", "type": "pitcher", "role": "nan", "IP": 0, "W": 0, "ERA": 0.0, "WHIP": 0.0, "SV": 0, "SO": 0, "ADP": 999, "avgValue": null, "keeperCost": null}];
+const INITIAL_ROSTERS = {"BuffDudes": [{"pos": "C", "name": "Victor Caratini", "cost": 1}, {"pos": "1B", "name": "Kyle Manzardo", "cost": 10}, {"pos": "2B", "name": "Brice Matthews", "cost": 1}, {"pos": "3B", "name": "Miguel Vargas", "cost": 1}, {"pos": "OF", "name": "Wilyer Abreu", "cost": 14}, {"pos": "OF", "name": "Dylan Beavers", "cost": 1}, {"pos": "OF", "name": "Kerry Carpenter", "cost": 15}, {"pos": "OF", "name": "Victor Robles", "cost": 1}, {"pos": "P", "name": "Tanner Bibee", "cost": 13}, {"pos": "P", "name": "George Kirby", "cost": 13}, {"pos": "P", "name": "Cole Ragans", "cost": 11}, {"pos": "P", "name": "Trey Yesavage", "cost": 1}, {"pos": "P", "name": "Shane McClanahan", "cost": 15}], "Sarge": [{"pos": "1B", "name": "Nick Kurtz", "cost": 1}, {"pos": "SS", "name": "Zach McKinstry", "cost": 10}, {"pos": "3B", "name": "Marcelo Mayer", "cost": 11}, {"pos": "OF", "name": "Josh Lowe", "cost": 12}, {"pos": "OF", "name": "Luke Raley", "cost": 1}, {"pos": "OF", "name": "Jorge Soler", "cost": 2}, {"pos": "OF", "name": "Lane Thomas", "cost": 3}, {"pos": "P", "name": "Brayan Bello", "cost": 12}, {"pos": "P", "name": "Aroldis Chapman", "cost": 26}, {"pos": "P", "name": "Nathan Eovaldi", "cost": 24}, {"pos": "P", "name": "Robert Garcia", "cost": 5}, {"pos": "P", "name": "Chris Martin", "cost": 9}, {"pos": "P", "name": "Carlos Rodon", "cost": 17}], "KShea": [{"pos": "C", "name": "Edgar Quero", "cost": 4}, {"pos": "1B", "name": "Spencer Torkelson", "cost": 6}, {"pos": "SS", "name": "Colson Montgomery", "cost": 5}, {"pos": "OF", "name": "Javier Baez", "cost": 3}, {"pos": "OF", "name": "Trent Grisham", "cost": 1}, {"pos": "OF", "name": "Aaron Judge", "cost": 55}, {"pos": "OF", "name": "Wenceel Perez", "cost": 1}, {"pos": "P", "name": "Spencer Arrighetti", "cost": 7}, {"pos": "P", "name": "Joey Cantillo", "cost": 1}, {"pos": "P", "name": "Jeff Hoffman", "cost": 42}, {"pos": "P", "name": "Brendon Little", "cost": 2}, {"pos": "P", "name": "Ian Seymour", "cost": 1}, {"pos": "P", "name": "Jeffrey Springs", "cost": 3}], "Gammons": [{"pos": "C", "name": "Shea Langeliers", "cost": 19}, {"pos": "2B", "name": "Luke Keaschall", "cost": 5}, {"pos": "SS", "name": "Trevor Story", "cost": 2}, {"pos": "3B", "name": "Max Muncy", "cost": 5}, {"pos": "MI", "name": "Jazz Chisholm", "cost": 46}, {"pos": "OF", "name": "Byron Buxton", "cost": 19}, {"pos": "OF", "name": "George Springer", "cost": 14}, {"pos": "P", "name": "Garrett Cleavinger", "cost": 1}, {"pos": "P", "name": "Griffin Jax", "cost": 14}, {"pos": "P", "name": "Ryan Pepiot", "cost": 23}, {"pos": "P", "name": "Drew Rasmussen", "cost": 1}, {"pos": "P", "name": "Edwin Uceta", "cost": 1}], "Hawks Nest": [{"pos": "C", "name": "Salvador Perez", "cost": 28}, {"pos": "2B", "name": "Brooks Lee", "cost": 5}, {"pos": "SS", "name": "Jeremy Pena", "cost": 29}, {"pos": "3B", "name": "Royce Lewis", "cost": 11}, {"pos": "OF", "name": "Randy Arozarena", "cost": 26}, {"pos": "OF", "name": "Jonny DeLuca", "cost": 3}, {"pos": "OF", "name": "Cedanne Rafaela", "cost": 11}, {"pos": "P", "name": "Matt Brash", "cost": 1}, {"pos": "P", "name": "Reid Detmers", "cost": 1}, {"pos": "P", "name": "Carlos Estevez", "cost": 31}, {"pos": "P", "name": "Hunter Gaddis", "cost": 1}, {"pos": "P", "name": "Jacob Lopez", "cost": 1}, {"pos": "P", "name": "Shane Smith", "cost": 5}], "TuneSquad": [{"pos": "C", "name": "Samuel Basallo", "cost": 12}, {"pos": "1B", "name": "Vinnie Pasquantino", "cost": 11}, {"pos": "SS", "name": "Jacob Wilson", "cost": 11}, {"pos": "MI", "name": "Gunnar Henderson", "cost": 12}, {"pos": "OF", "name": "Roman Anthony", "cost": 18}, {"pos": "OF", "name": "Max Clark", "cost": 2}, {"pos": "OF", "name": "Jake Meyers", "cost": 1}, {"pos": "P", "name": "Bryan Abreu", "cost": 3}, {"pos": "P", "name": "Seranthony Dominguez", "cost": 1}, {"pos": "P", "name": "Bryce Miller", "cost": 12}, {"pos": "P", "name": "Cameron Schlittler", "cost": 8}, {"pos": "P", "name": "Tarik Skubal", "cost": 13}, {"pos": "P", "name": "Grant Taylor", "cost": 1}], "Killer Ps": [{"pos": "2B", "name": "Travis Bazzana", "cost": 1}, {"pos": "SS", "name": "Sebastian Walcott", "cost": 2}, {"pos": "3B", "name": "Jose Ramirez", "cost": 56}, {"pos": "OF", "name": "Jasson Dominguez", "cost": 13}, {"pos": "OF", "name": "Walker Jenkins", "cost": 11}, {"pos": "OF", "name": "Jacob Melton", "cost": 1}, {"pos": "OF", "name": "Emmanuel Rodriguez", "cost": 3}, {"pos": "P", "name": "Cristian Javier", "cost": 1}, {"pos": "P", "name": "Luis Morales", "cost": 1}, {"pos": "P", "name": "Payton Tolle", "cost": 2}], "Spitztoon": [{"pos": "1B", "name": "Yandy Diaz", "cost": 16}, {"pos": "3B", "name": "Carlos Correa", "cost": 18}, {"pos": "MI", "name": "Carson Williams", "cost": 5}, {"pos": "CI", "name": "Kody Clemens", "cost": 2}, {"pos": "OF", "name": "Wyatt Langford", "cost": 38}, {"pos": "OF", "name": "Daulton Varsho", "cost": 10}, {"pos": "OF", "name": "Matt Wallner", "cost": 3}, {"pos": "OF", "name": "Taylor Ward", "cost": 16}, {"pos": "P", "name": "Shane Bieber", "cost": 12}, {"pos": "P", "name": "Luis Gil", "cost": 5}, {"pos": "P", "name": "Casey Mize", "cost": 10}, {"pos": "P", "name": "Andres Munoz", "cost": 15}, {"pos": "P", "name": "Bryan Woo", "cost": 12}], "Squids": [{"pos": "C", "name": "Carlos Narvaez", "cost": 2}, {"pos": "C", "name": "Kyle Teel", "cost": 12}, {"pos": "1B", "name": "Nolan Schanuel", "cost": 11}, {"pos": "MI", "name": "Jackson Holliday", "cost": 18}, {"pos": "OF", "name": "Cody Bellinger", "cost": 35}, {"pos": "OF", "name": "Dominic Canzone", "cost": 1}, {"pos": "OF", "name": "Zach Cole", "cost": 2}, {"pos": "P", "name": "Slade Cecconi", "cost": 2}, {"pos": "P", "name": "Lucas Erceg", "cost": 4}, {"pos": "P", "name": "Max Fried", "cost": 39}, {"pos": "P", "name": "Tyler Holton", "cost": 1}, {"pos": "P", "name": "Kenley Jansen", "cost": 37}], "Reclamation Project": [{"pos": "C", "name": "Dillon Dingler", "cost": 3}, {"pos": "C", "name": "Ben Rice", "cost": 10}, {"pos": "SS", "name": "Zach Neto", "cost": 25}, {"pos": "3B", "name": "Addison Barger", "cost": 7}, {"pos": "OF", "name": "Jac Caglianone", "cost": 9}, {"pos": "OF", "name": "Colton Cowser", "cost": 11}, {"pos": "OF", "name": "Jarren Duran", "cost": 28}, {"pos": "OF", "name": "Chandler Simpson", "cost": 4}, {"pos": "P", "name": "Shane Baz", "cost": 11}, {"pos": "P", "name": "Jack Leiter", "cost": 3}, {"pos": "P", "name": "Parker Messick", "cost": 1}, {"pos": "P", "name": "Trevor Rogers", "cost": 8}, {"pos": "P", "name": "Jacob deGrom", "cost": 14}], "Kwan": [{"pos": "C", "name": "Carter Jensen", "cost": 2}, {"pos": "C", "name": "Alejandro Kirk", "cost": 9}, {"pos": "1B", "name": "Tyler Soderstrom", "cost": 15}, {"pos": "3B", "name": "Junior Caminero", "cost": 11}, {"pos": "MI", "name": "Ernie Clement", "cost": 3}, {"pos": "OF", "name": "Lawrence Butler", "cost": 15}, {"pos": "OF", "name": "Giancarlo Stanton", "cost": 10}, {"pos": "P", "name": "Kyle Bradish", "cost": 10}, {"pos": "P", "name": "Hunter Brown", "cost": 11}, {"pos": "P", "name": "Kris Bubic", "cost": 6}, {"pos": "P", "name": "Garrett Crochet", "cost": 11}, {"pos": "P", "name": "Cade Smith", "cost": 11}, {"pos": "P", "name": "Gerrit Cole", "cost": 5}], "Choo Lee The Best": [{"pos": "C", "name": "Cal Raleigh", "cost": 20}, {"pos": "2B", "name": "Lenyn Sosa", "cost": 10}, {"pos": "OF", "name": "Brooks Baldwin", "cost": 4}, {"pos": "OF", "name": "Riley Greene", "cost": 30}, {"pos": "OF", "name": "Nathan Lukes", "cost": 1}, {"pos": "P", "name": "David Bednar", "cost": 49}, {"pos": "P", "name": "Noah Cameron", "cost": 1}, {"pos": "P", "name": "Connelly Early", "cost": 7}, {"pos": "P", "name": "Troy Melton", "cost": 1}, {"pos": "P", "name": "Framber Valdez", "cost": 35}, {"pos": "P", "name": "Will Vest", "cost": 10}]};
+</script>
+<script type="text/babel">
+const { useState, useEffect, useRef, useMemo, useCallback } = React;
+
+const TEAMS = ['BuffDudes','Sarge','KShea','Gammons','Hawks Nest','TuneSquad',
+               'Killer Ps','Spitztoon','Squids','Reclamation Project','Kwan','Choo Lee The Best'];
+const MY_TEAM = 'BuffDudes';
+const BUDGET = 260;
+const SLOT_MAX = {C:2,'1B':1,'2B':1,SS:1,'3B':1,MI:1,CI:1,OF:5,UT:1,P:9};
+const HITTER_SLOTS = ['C','1B','2B','SS','3B','MI','CI','OF','UT'];
+const PITCHER_SLOTS = ['P'];
+const ALL_SLOTS = Object.keys(SLOT_MAX);
+const TARGETS = {BA:0.253,HR:250,RBI:860,SB:145,ERA:3.55,W:72,SV:56,WHIP:1.16};
+const STORAGE_KEY = 'al_draft_2026_v5';
+
+function norm(name) {
+  if (!name) return '';
+  return name.toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/['.,-]/g,'').replace(/\s+/g,' ').trim();
+}
+
+const ALL_PLAYERS = [...HITTERS, ...PITCHERS];
+const PMAP = new Map(ALL_PLAYERS.map(p => [norm(p.name), p]));
+
+function lookup(name) {
+  if (!name) return null;
+  const n = norm(name);
+  if (PMAP.has(n)) return PMAP.get(n);
+  for (const [k, p] of PMAP) {
+    const parts = n.split(' ').filter(w => w.length > 2);
+    if (parts.length >= 2 && parts.every(pt => k.includes(pt))) return p;
+  }
+  return null;
+}
+
+function calcStats(picks) {
+  const h = [], p = [];
+  picks.forEach(pick => {
+    const pr = lookup(pick.name);
+    if (pr) (pr.type === 'hitter' ? h : p).push(pr);
+  });
+  const tPA = h.reduce((s,x) => s+(x.PA||0), 0);
+  const tIP = p.reduce((s,x) => s+(x.IP||0), 0);
+  return {
+    BA: tPA>0 ? h.reduce((s,x)=>s+x.AVG*(x.PA||0),0)/tPA : 0,
+    HR: h.reduce((s,x)=>s+(x.HR||0),0),
+    RBI: h.reduce((s,x)=>s+(x.RBI||0),0),
+    SB: h.reduce((s,x)=>s+(x.SB||0),0),
+    ERA: tIP>0 ? p.reduce((s,x)=>s+x.ERA*(x.IP||0),0)/tIP : 0,
+    W: p.reduce((s,x)=>s+(x.W||0),0),
+    SV: p.reduce((s,x)=>s+(x.SV||0),0),
+    WHIP: tIP>0 ? p.reduce((s,x)=>s+x.WHIP*(x.IP||0),0)/tIP : 0,
+  };
+}
+
+function calcRosterValue(picks) {
+  return picks.reduce((s, p) => {
+    const pr = lookup(p.name);
+    return s + (pr && pr.avgValue ? pr.avgValue : 0);
+  }, 0);
+}
+
+function calcSurplus(picks) {
+  return picks.reduce((s, p) => {
+    const pr = lookup(p.name);
+    if (!pr || !pr.avgValue) return s;
+    return s + (pr.avgValue - (p.cost || 0));
+  }, 0);
+}
+
+function slotCounts(picks) {
+  const c = {}; ALL_SLOTS.forEach(s=>c[s]=0);
+  picks.forEach(p=>{ if(c[p.slot]!==undefined) c[p.slot]++; });
+  return c;
+}
+
+function getOpen(picks) {
+  const c = slotCounts(picks);
+  return ALL_SLOTS.filter(s=>(c[s]||0)<SLOT_MAX[s]).map(s=>({slot:s,open:SLOT_MAX[s]-(c[s]||0)}));
+}
+
+function spent(picks) { return picks.reduce((s,p)=>s+(p.cost||0),0); }
+function budgetLeft(picks) { return BUDGET - spent(picks); }
+
+function initRosters() {
+  const r={};
+  TEAMS.forEach(t => {
+    r[t] = (INITIAL_ROSTERS[t]||[])
+      .filter(p => p.pos !== 'BN')
+      .map(p=>({slot:p.pos,name:p.name,cost:p.cost||1}));
+  });
+  return r;
+}
+
+function loadRosters() {
+  try { const d=localStorage.getItem(STORAGE_KEY); if(d) return JSON.parse(d); } catch(e){}
+  return initRosters();
+}
+
+function saveRosters(r) {
+  try { localStorage.setItem(STORAGE_KEY,JSON.stringify(r)); } catch(e){}
+}
+
+function sColor(v,tgt,hi) {
+  if (!v) return '#999';
+  const pct = hi ? v/tgt : tgt/v;
+  return pct>=0.95 ? '#2d8a4e' : pct>=0.80 ? '#e68c17' : '#c0392b';
+}
+
+function fmt(v,f) {
+  if (v===undefined||v===null||(!v&&v!==0)) return '-';
+  if (f==='avg'||f==='whip') return (+v).toFixed(3);
+  if (f==='era') return (+v).toFixed(2);
+  if (f==='val') return (+v)>0 ? `$${Math.round(+v)}` : `-$${Math.abs(Math.round(+v))}`;
+  return Math.round(v)||0;
+}
+
+const CATS = [
+  {k:'BA',f:'avg',hi:true},{k:'HR',f:'int',hi:true},
+  {k:'RBI',f:'int',hi:true},{k:'SB',f:'int',hi:true},
+  {k:'ERA',f:'era',hi:false},{k:'W',f:'int',hi:true},
+  {k:'SV',f:'int',hi:true},{k:'WHIP',f:'whip',hi:false},
+];
+
+// ===== DASHBOARD =====
+function Dashboard({rosters, onTeamClick}) {
+  const data = useMemo(()=>TEAMS.map(t=>{
+    const picks=rosters[t]||[];
+    return {
+      t, stats:calcStats(picks),
+      budget:budgetLeft(picks),
+      picks:picks.length,
+      open:getOpen(picks),
+      rosterVal:calcRosterValue(picks),
+      surplus:calcSurplus(picks),
+    };
+  }),[rosters]);
+
+  const ranks = useMemo(()=>{
+    const r={};
+    CATS.forEach(({k,hi})=>{
+      const vals=data.map((d,i)=>({i,v:d.stats[k]||0}));
+      vals.sort((a,b)=>hi?b.v-a.v:a.v-b.v);
+      r[k]={};
+      vals.forEach((v,rk)=>r[k][TEAMS[v.i]]=rk+1);
+    });
+    // rank by surplus too
+    const sv=[...data].sort((a,b)=>b.surplus-a.surplus);
+    r['surplus']={};
+    sv.forEach((d,i)=>r['surplus'][d.t]=i+1);
+    return r;
+  },[data]);
+
+  return (
+    <div className="page">
+      <div className="targets-bar">
+        <span className="targets-label">2026 Targets:</span>
+        {Object.entries(TARGETS).map(([k,v])=>(
+          <div key={k} className="target-chip">
+            <span className="tc-key">{k}</span>
+            <span className="tc-val">{k==='BA'||k==='WHIP'?v.toFixed(3):k==='ERA'?v.toFixed(2):v}</span>
+          </div>
+        ))}
+      </div>
+      <div className="table-scroll">
+        <table className="lt">
+          <thead>
+            <tr>
+              <th className="th-l" style={{minWidth:170}}>Team</th>
+              <th>$Left</th>
+              <th>Picks</th>
+              <th title="Sum of avg projected values for all drafted players">RstVal</th>
+              <th title="Total projected value minus total spent (positive = value)">Surplus</th>
+              <th style={{minWidth:100}}>Needs</th>
+              {CATS.map(c=><th key={c.k}>{c.k}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {data.map(({t,stats,budget,picks,open,rosterVal,surplus})=>{
+              const isMe=t===MY_TEAM;
+              const activeOpen=open;
+              const surpRk=ranks['surplus'][t];
+              return (
+                <tr key={t} className={`lr ${isMe?'lr-me':''}`} onClick={()=>onTeamClick(t)}>
+                  <td className="td-l">{isMe&&<span className="star">★</span>}{t}</td>
+                  <td className={budget<30?'bud-low':''}>${budget}</td>
+                  <td style={{color:'#666'}}>{picks}/23</td>
+                  <td style={{fontWeight:700,color:'#1A3A5C'}}>${Math.round(rosterVal)}</td>
+                  <td>
+                    <span className={surplus>0?'surplus-pos':surplus<0?'surplus-neg':'surplus-neu'}>
+                      {surplus>0?'+':''}{Math.round(surplus)}
+                    </span>
+                    <span className="rk" style={{color:surpRk<=3?'#2d8a4e':surpRk<=6?'#2E6DA4':surpRk<=9?'#e68c17':'#c0392b'}}>#{surpRk}</span>
+                  </td>
+                  <td>
+                    {activeOpen.length===0
+                      ? <span className="full">✓ Full</span>
+                      : activeOpen.slice(0,4).map(({slot,open})=>(
+                          <span key={slot} className="need-tag">{open>1?`${open}·`:''}{slot}</span>
+                        ))
+                    }
+                  </td>
+                  {CATS.map(({k,f,hi})=>{
+                    const v=stats[k]; const rk=ranks[k][t];
+                    const color=v?sColor(v,TARGETS[k],hi):'#bbb';
+                    const rkColor=rk<=3?'#2d8a4e':rk<=6?'#2E6DA4':rk<=9?'#e68c17':'#c0392b';
+                    return (
+                      <td key={k} className="td-stat">
+                        <span style={{color,fontWeight:rk<=3?700:400}}>{fmt(v,f)}</span>
+                        {v>0&&<span className="rk" style={{color:rkColor}}>#{rk}</span>}
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="table-hint">Click any row · RstVal = sum of avg projected values · Surplus = projected value minus auction spend</p>
+    </div>
+  );
+}
+
+// ===== ADD PICK =====
+function AddPick({rosters, onAdd}) {
+  const [team, setTeam] = useState(MY_TEAM);
+  const [query, setQuery] = useState('');
+  const [sel, setSel] = useState(null);
+  const [slot, setSlot] = useState('');
+  const [cost, setCost] = useState('');
+  const [drop, setDrop] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const wrapRef = useRef(null);
+
+  const drafted = useMemo(()=>{
+    const s=new Set();
+    Object.values(rosters).forEach(ps=>ps.forEach(p=>s.add(norm(p.name))));
+    return s;
+  },[rosters]);
+
+  const results = useMemo(()=>{
+    if(!query||query.length<2) return [];
+    const n=norm(query);
+    return ALL_PLAYERS.filter(p=>!drafted.has(norm(p.name))&&norm(p.name).includes(n))
+      .sort((a,b)=>a.ADP-b.ADP).slice(0,10);
+  },[query,drafted]);
+
+  const avSlots = useMemo(()=>{
+    if(!sel) return [];
+    const c=slotCounts(rosters[team]||[]);
+    const elig=sel.type==='pitcher'?PITCHER_SLOTS:HITTER_SLOTS;
+    return elig.filter(s=>(c[s]||0)<SLOT_MAX[s]);
+  },[sel,team,rosters]);
+
+  useEffect(()=>{
+    if(avSlots.length>0&&!avSlots.includes(slot)) setSlot(avSlots[0]);
+    else if(avSlots.length===0) setSlot('');
+  },[avSlots]);
+
+  useEffect(()=>{
+    const h=e=>{if(wrapRef.current&&!wrapRef.current.contains(e.target))setDrop(false);};
+    document.addEventListener('mousedown',h);
+    return ()=>document.removeEventListener('mousedown',h);
+  },[]);
+
+  // Auto-suggest bid = avgValue or keeperCost
+  useEffect(()=>{
+    if(sel&&!cost){
+      const suggest = sel.keeperCost || (sel.avgValue ? Math.max(1,Math.round(sel.avgValue)) : '');
+      if(suggest) setCost(String(suggest));
+    }
+  },[sel]);
+
+  const submit=()=>{
+    if(!sel||!slot||!cost){setMsg({t:'err',tx:'Please fill in all fields'});return;}
+    const c=parseInt(cost);
+    if(isNaN(c)||c<1){setMsg({t:'err',tx:'Cost must be at least $1'});return;}
+    const budget=budgetLeft(rosters[team]||[]);
+    if(c>budget){setMsg({t:'err',tx:`Exceeds ${team}'s budget ($${budget} left)`});return;}
+    if((rosters[team]||[]).find(p=>norm(p.name)===norm(sel.name))){
+      setMsg({t:'err',tx:`${sel.name} is already on ${team}`});return;
+    }
+    onAdd(team,slot,sel.name,c);
+    setMsg({t:'ok',tx:`✓ ${sel.name} → ${team} [${slot}] for $${c}${sel.avgValue?` · Proj value $${Math.round(sel.avgValue)} · Surplus ${c<=sel.avgValue?'+':''}${Math.round(sel.avgValue-c)}`:''}`});
+    setQuery('');setSel(null);setCost('');setSlot('');
+    setTimeout(()=>setMsg(null),6000);
+  };
+
+  const picks=rosters[team]||[];
+  const budget=budgetLeft(picks);
+
+  const valColor=(av,cost)=>{
+    if(!av||!cost) return '#888';
+    const s=av-cost;
+    return s>5?'#2d8a4e':s>0?'#e68c17':'#c0392b';
+  };
+
+  return (
+    <div className="page addpick-page">
+      <h2 className="page-title">➕ Add Draft Pick</h2>
+      {msg&&<div className={`msg msg-${msg.t}`}>{msg.tx}</div>}
+      <div className="addpick-grid">
+        <div className="fg">
+          <label>Team</label>
+          <select value={team} onChange={e=>{setTeam(e.target.value);setSlot('');}}>
+            {TEAMS.map(t=><option key={t} value={t}>{t===MY_TEAM?'★ ':''}{t}</option>)}
+          </select>
+          <div className="field-hint">${budget} remaining · {picks.length}/23 picks · {getOpen(picks).reduce((a,b)=>a+b.open,0)} spots left</div>
+        </div>
+
+        <div className="fg search-fg" ref={wrapRef}>
+          <label>Player Name</label>
+          <input type="text" value={query} placeholder="Start typing..."
+            onChange={e=>{setQuery(e.target.value);setSel(null);setCost('');setDrop(true);}}
+            onFocus={()=>setDrop(true)}
+            style={{borderColor:sel?'#2d8a4e':undefined,background:sel?'#f0fff4':undefined}}
+          />
+          {drop&&results.length>0&&(
+            <ul className="search-drop">
+              {results.map(p=>{
+                const surplus=p.avgValue?(p.avgValue-(p.keeperCost||0)):null;
+                const vc=p.avgValue?(p.avgValue>30?'#2d8a4e':p.avgValue>15?'#2E6DA4':'#555'):'#888';
+                return (
+                  <li key={p.name} onClick={()=>{setSel(p);setQuery(p.name);setDrop(false);}}>
+                    <span className={`type-pip ${p.type}`}>{p.type==='hitter'?'H':'P'}</span>
+                    <span className="res-name">{p.name}</span>
+                    <span className="res-team">{p.mlbTeam}</span>
+                    {p.avgValue&&<span className="res-val" style={{color:vc}}>${Math.round(p.avgValue)}</span>}
+                    <span className="res-adp" style={{color:'#999'}}>ADP {p.ADP<999?p.ADP:'-'}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+
+        <div className="fg">
+          <label>Roster Slot</label>
+          <select value={slot} onChange={e=>setSlot(e.target.value)} disabled={!sel}>
+            {!sel&&<option value="">Select player first</option>}
+            {avSlots.map(s=><option key={s} value={s}>{s}</option>)}
+            {sel&&avSlots.length===0&&<option value="">No open slots</option>}
+          </select>
+        </div>
+
+        <div className="fg">
+          <label>Winning Bid {sel&&sel.avgValue&&<span style={{color:'#666',fontWeight:400,textTransform:'none'}}>— Proj: ${Math.round(sel.avgValue)}{sel.keeperCost?` (Keeper: $${sel.keeperCost})`:''}</span>}</label>
+          <div className="cost-wrap">
+            <span className="dollar">$</span>
+            <input type="number" className="cost-inp" value={cost} min="1" max={budget}
+              onChange={e=>setCost(e.target.value)} placeholder="0"
+              style={{color:sel&&cost&&sel.avgValue?valColor(sel.avgValue,parseInt(cost)):undefined}}
+            />
+          </div>
+          {sel&&cost&&sel.avgValue&&(()=>{
+            const s=sel.avgValue-parseInt(cost);
+            return <div className="field-hint" style={{color:s>0?'#2d8a4e':'#c0392b',fontWeight:600}}>
+              Surplus: {s>0?'+':''}{Math.round(s)} vs projected value
+            </div>;
+          })()}
+        </div>
+
+        <button onClick={submit} className="add-btn" disabled={!sel||!slot||!cost}>
+          Add Pick ↵
+        </button>
+      </div>
+
+      {sel&&(
+        <div className="proj-card">
+          <div className="proj-head">
+            <span className="proj-name">{sel.name}</span>
+            <span className="proj-mlb">{sel.mlbTeam}</span>
+            <span className={`proj-type ${sel.type}`}>{sel.type==='hitter'?'HITTER':'PITCHER'}{sel.role?` · ${sel.role}`:''}</span>
+            {sel.avgValue&&(
+              <div className={`val-badge ${sel.keeperCost&&sel.keeperCost<sel.avgValue?'':'val-badge-warn'}`} style={{marginLeft:'auto'}}>
+                <div>
+                  <div className="val-badge-label">Proj Value</div>
+                  <div className="val-badge-num">${Math.round(sel.avgValue)}</div>
+                </div>
+                {sel.keeperCost&&<div>
+                  <div className="val-badge-label">Keeper</div>
+                  <div className="val-badge-kp" style={{fontSize:14,fontWeight:700}}>${sel.keeperCost}</div>
+                </div>}
+              </div>
+            )}
+          </div>
+          <div className="proj-stats">
+            {(sel.type==='hitter'
+              ? [{l:'PA',v:sel.PA},{l:'AVG',v:sel.AVG.toFixed(3)},{l:'HR',v:sel.HR},{l:'RBI',v:sel.RBI},{l:'SB',v:sel.SB}]
+              : [{l:'IP',v:sel.IP},{l:'ERA',v:sel.ERA.toFixed(2)},{l:'WHIP',v:sel.WHIP.toFixed(3)},{l:'W',v:sel.W},{l:'SV',v:sel.SV},{l:'SO',v:sel.SO}]
+            ).map(({l,v})=>(
+              <div key={l} className="ps"><span className="ps-l">{l}</span><strong className="ps-v">{v}</strong></div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ===== TEAM MODAL =====
+function TeamModal({team,picks,onClose,onRemove}) {
+  const stats=calcStats(picks);
+  const budget=budgetLeft(picks);
+  const open=getOpen(picks);
+  const isMe=team===MY_TEAM;
+  const totalVal=calcRosterValue(picks);
+  const totalSurplus=calcSurplus(picks);
+  const hitters=picks.filter(p=>{const pr=lookup(p.name);return !pr||pr.type==='hitter';});
+  const pitchers=picks.filter(p=>{const pr=lookup(p.name);return pr&&pr.type==='pitcher';});
+
+  const valFmt=(v)=>v?`$${Math.round(v)}`:'-';
+  const surFmt=(av,cost)=>{
+    if(!av) return '-';
+    const s=av-cost;
+    return {txt:(s>0?'+':'')+Math.round(s), cls:s>5?'val-pos':s>0?'val-pos':s===0?'val-neu':'val-neg'};
+  };
+
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="modal" onClick={e=>e.stopPropagation()}>
+        <div className="modal-hdr" style={{background:isMe?'#8B6914':'#1A3A5C'}}>
+          <h2>{isMe?'★ ':''}{team}</h2>
+          <div className="modal-meta">
+            <span className={`mbud ${budget<30?'mbud-low':''}`}>${budget} left</span>
+            <span className="mpicks">{picks.length}/23 picks</span>
+            <span className="mpicks" style={{background:'rgba(255,255,255,.25)'}}>RstVal: ${Math.round(totalVal)}</span>
+            <span className="mpicks" style={{background:totalSurplus>0?'rgba(45,138,78,.5)':'rgba(192,57,43,.4)'}}>
+              Surplus: {totalSurplus>0?'+':''}{Math.round(totalSurplus)}
+            </span>
+          </div>
+          <button className="close-x" onClick={onClose}>✕</button>
+        </div>
+        <div className="modal-body">
+          <div className="stat-grid">
+            {CATS.map(({k,f,hi})=>{
+              const v=stats[k]; const tgt=TARGETS[k];
+              const color=v?sColor(v,tgt,hi):'#ccc';
+              const pct=v?(hi?v/tgt:tgt/v):0;
+              return (
+                <div key={k} className="sc">
+                  <div className="sc-cat">{k}</div>
+                  <div className="sc-val" style={{color}}>{fmt(v,f)}</div>
+                  <div className="sc-tgt">/{f==='avg'||f==='whip'?tgt.toFixed(3):f==='era'?tgt.toFixed(2):tgt}</div>
+                  <div className="sc-bar-bg"><div className="sc-bar-fg" style={{width:`${Math.min(100,pct*100)}%`,background:color}}/></div>
+                </div>
+              );
+            })}
+          </div>
+
+          {open.length>0&&(
+            <div className="open-bar">
+              <span className="ob-label">Still needed: </span>
+              {open.map(({slot,open})=>(
+                <span key={slot} className="ob-chip ob-active">
+                  {open>1?`${open}× `:''}{slot}
+                </span>
+              ))}
+            </div>
+          )}
+
+          <h4 className="rt-head">Hitters ({hitters.length})</h4>
+          <div className="table-scroll">
+            <table className="rt">
+              <thead><tr>
+                <th>Slot</th><th className="th-l">Player</th><th>$Paid</th>
+                <th title="Avg projected auction value">ProjVal</th>
+                <th title="Value minus cost">Surplus</th>
+                <th>PA</th><th>AVG</th><th>HR</th><th>RBI</th><th>SB</th><th></th>
+              </tr></thead>
+              <tbody>
+                {hitters.length===0&&<tr className="empty-row"><td colSpan="11">No hitters drafted yet</td></tr>}
+                {hitters.map((p,i)=>{
+                  const pr=lookup(p.name);
+                  const sur=pr?surFmt(pr.avgValue,p.cost):{txt:'-',cls:'val-neu'};
+                  return (
+                    <tr key={i} className={i%2?'tr-odd':'tr-even'}>
+                      <td><span className="pb">{p.slot}</span></td>
+                      <td className="td-pn">
+                        {p.name}
+                        {pr?.keeperCost&&<span className="kp-tag">K${pr.keeperCost}</span>}
+                        {!pr&&<span style={{color:'#e68c17'}} title="Not in projections"> ⚠</span>}
+                      </td>
+                      <td><strong>${p.cost}</strong></td>
+                      <td className="val-cell val-pos">{pr&&pr.avgValue?`$${Math.round(pr.avgValue)}`:'-'}</td>
+                      <td><span className={`val-cell ${sur.cls}`}>{sur.txt}</span></td>
+                      <td>{pr?pr.PA:'-'}</td><td>{pr?pr.AVG.toFixed(3):'-'}</td>
+                      <td>{pr?pr.HR:'-'}</td><td>{pr?pr.RBI:'-'}</td><td>{pr?pr.SB:'-'}</td>
+                      <td><button className="rm" onClick={()=>onRemove(team,p.name)}>✕</button></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          <h4 className="rt-head" style={{marginTop:'14px'}}>Pitchers ({pitchers.length})</h4>
+          <div className="table-scroll">
+            <table className="rt">
+              <thead><tr>
+                <th>Slot</th><th className="th-l">Player</th><th>$Paid</th>
+                <th title="Avg projected auction value">ProjVal</th>
+                <th title="Value minus cost">Surplus</th>
+                <th>IP</th><th>ERA</th><th>WHIP</th><th>W</th><th>SV</th><th></th>
+              </tr></thead>
+              <tbody>
+                {pitchers.length===0&&<tr className="empty-row"><td colSpan="11">No pitchers drafted yet</td></tr>}
+                {pitchers.map((p,i)=>{
+                  const pr=lookup(p.name);
+                  const sur=pr?surFmt(pr.avgValue,p.cost):{txt:'-',cls:'val-neu'};
+                  return (
+                    <tr key={i} className={i%2?'tr-odd':'tr-even'}>
+                      <td><span className="pb p">{p.slot}</span></td>
+                      <td className="td-pn">
+                        {p.name}
+                        {pr?.keeperCost&&<span className="kp-tag">K${pr.keeperCost}</span>}
+                        {!pr&&<span style={{color:'#e68c17'}} title="Not in projections"> ⚠</span>}
+                      </td>
+                      <td><strong>${p.cost}</strong></td>
+                      <td className="val-cell val-pos">{pr&&pr.avgValue?`$${Math.round(pr.avgValue)}`:'-'}</td>
+                      <td><span className={`val-cell ${sur.cls}`}>{sur.txt}</span></td>
+                      <td>{pr?pr.IP:'-'}</td><td>{pr?pr.ERA.toFixed(2):'-'}</td>
+                      <td>{pr?pr.WHIP.toFixed(3):'-'}</td><td>{pr?pr.W:'-'}</td><td>{pr?pr.SV:'-'}</td>
+                      <td><button className="rm" onClick={()=>onRemove(team,p.name)}>✕</button></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ===== ALL TEAMS =====
+function TeamsGrid({rosters, onTeamClick}) {
+  return (
+    <div className="page">
+      <div className="teams-grid">
+        {TEAMS.map(t=>{
+          const picks=rosters[t]||[];
+          const stats=calcStats(picks);
+          const budget=budgetLeft(picks);
+          const open=getOpen(picks);
+          const surplus=calcSurplus(picks);
+          const isMe=t===MY_TEAM;
+          const activeOpen=open;
+          return (
+            <div key={t} className={`tc ${isMe?'tc-me':''}`} onClick={()=>onTeamClick(t)}>
+              <div className="tc-hdr">
+                <span className="tc-name">{isMe?'★ ':''}{t}</span>
+                <span className={`tc-bud ${budget<30?'tc-bud-low':''}`}>${budget}</span>
+              </div>
+              <div className="tc-sub">
+                {picks.length}/23 picks · {open.reduce((s,o)=>s+o.open,0)} spots open ·
+                <span style={{color:surplus>0?'#2d8a4e':'#c0392b',fontWeight:600}}> Surplus {surplus>0?'+':''}{Math.round(surplus)}</span>
+              </div>
+              <div className="tc-needs">
+                {activeOpen.length===0
+                  ? <span className="full-pill">✓ Roster Full</span>
+                  : activeOpen.slice(0,6).map(({slot,open})=>(
+                      <span key={slot} className="np">{open>1?`${open}×`:''}{slot}</span>
+                    ))
+                }
+              </div>
+              <div className="tc-stats">
+                {[['BA',stats.BA?stats.BA.toFixed(3):'-',TARGETS.BA,true],
+                  ['HR',Math.round(stats.HR)||0,TARGETS.HR,true],
+                  ['SB',Math.round(stats.SB)||0,TARGETS.SB,true],
+                  ['ERA',stats.ERA?stats.ERA.toFixed(2):'-',TARGETS.ERA,false],
+                  ['W',Math.round(stats.W)||0,TARGETS.W,true],
+                  ['SV',Math.round(stats.SV)||0,TARGETS.SV,true],
+                  ['RBI',Math.round(stats.RBI)||0,TARGETS.RBI,true],
+                  ['WHIP',stats.WHIP?stats.WHIP.toFixed(3):'-',TARGETS.WHIP,false],
+                ].map(([k,v,tgt,hi])=>{
+                  const numV=parseFloat(v)||0;
+                  const color=numV?sColor(numV,tgt,hi):'#bbb';
+                  return <div key={k} className="tcs"><span>{k}</span><strong style={{color}}>{v}</strong></div>;
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ===== AVAILABLE =====
+function Available({rosters}) {
+  const [type, setType] = useState('hitter');
+  const [sortBy, setSortBy] = useState('avgValue');
+  const [nameFilter, setNameFilter] = useState('');
+
+  const drafted=useMemo(()=>{
+    const s=new Set();
+    Object.values(rosters).forEach(ps=>ps.forEach(p=>s.add(norm(p.name))));
+    return s;
+  },[rosters]);
+
+  const avail=useMemo(()=>{
+    const pool=type==='hitter'?HITTERS:PITCHERS;
+    let filtered=pool.filter(p=>!drafted.has(norm(p.name))&&p.name&&p.name!=='nan');
+    if(nameFilter) filtered=filtered.filter(p=>norm(p.name).includes(norm(nameFilter)));
+    return filtered.sort((a,b)=>{
+      if(sortBy==='ADP') return a.ADP-b.ADP;
+      if(sortBy==='avgValue') return (b.avgValue||0)-(a.avgValue||0);
+      if(['HR','RBI','SB','W','SV','SO'].includes(sortBy)) return (b[sortBy]||0)-(a[sortBy]||0);
+      if(sortBy==='AVG') return (b.AVG||0)-(a.AVG||0);
+      if(sortBy==='ERA') return (a.ERA||99)-(b.ERA||99);
+      if(sortBy==='WHIP') return (a.WHIP||99)-(b.WHIP||99);
+      return 0;
+    });
+  },[type,sortBy,drafted,nameFilter]);
+
+  const hCt=HITTERS.filter(p=>!drafted.has(norm(p.name))&&p.name&&p.name!=='nan').length;
+  const pCt=PITCHERS.filter(p=>!drafted.has(norm(p.name))&&p.name&&p.name!=='nan').length;
+
+  const SH=({col,label})=>(
+    <th className={`sh ${sortBy===col?'sh-a':''}`} onClick={()=>setSortBy(col)}>
+      {label||col}{sortBy===col?' ↓':''}
+    </th>
+  );
+
+  const valColor=(v)=> v>30?'#2d8a4e':v>15?'#2E6DA4':v>0?'#555':'#c0392b';
+
+  return (
+    <div className="page">
+      <div className="avail-bar">
+        <div className="type-tog">
+          <button className={type==='hitter'?'tt-a':''} onClick={()=>{setType('hitter');setSortBy('avgValue');}}>
+            Hitters <span className="ct">{hCt}</span>
+          </button>
+          <button className={type==='pitcher'?'tt-a':''} onClick={()=>{setType('pitcher');setSortBy('avgValue');}}>
+            Pitchers <span className="ct">{pCt}</span>
+          </button>
+        </div>
+        <input className="name-filter" placeholder="Filter by name…" value={nameFilter} onChange={e=>setNameFilter(e.target.value)}/>
+        <span className="avail-ct">{avail.length} available</span>
+      </div>
+      <div className="table-scroll">
+        <table className="at">
+          <thead>
+            <tr>
+              <SH col="ADP"/>
+              <th className="th-l">Player</th>
+              <th>MLB</th>
+              {type==='pitcher'&&<th>Role</th>}
+              <SH col="avgValue" label="ProjVal"/>
+              {type==='hitter'
+                ? <><SH col="AVG"/><SH col="HR"/><SH col="RBI"/><SH col="SB"/></>
+                : <><SH col="ERA"/><SH col="WHIP"/><SH col="W"/><SH col="SV"/><SH col="SO"/></>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            {avail.slice(0,250).map((p,i)=>(
+              <tr key={p.name} className={i%2?'tr-odd':'tr-even'}>
+                <td className="td-adp">{p.ADP<999?p.ADP:'-'}</td>
+                <td className="td-pn">
+                  {p.name}
+                  {p.keeperCost&&<span className="kp-tag">K${p.keeperCost}</span>}
+                </td>
+                <td>{p.mlbTeam}</td>
+                {type==='pitcher'&&<td><span className={`role-b ${p.role}`}>{p.role}</span></td>}
+                <td className="td-pval" style={{color:p.avgValue?valColor(p.avgValue):'#bbb'}}>
+                  {p.avgValue?`$${Math.round(p.avgValue)}`:'-'}
+                </td>
+                {type==='hitter'
+                  ? <><td>{p.AVG.toFixed(3)}</td><td>{p.HR}</td><td>{p.RBI}</td><td>{p.SB}</td></>
+                  : <><td>{p.ERA.toFixed(2)}</td><td>{p.WHIP.toFixed(3)}</td><td>{p.W}</td><td>{p.SV}</td><td>{p.SO}</td></>
+                }
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+// ===== APP =====
+function App() {
+  const [rosters, setRosters] = useState(loadRosters);
+  const [tab, setTab] = useState('dashboard');
+  const [detail, setDetail] = useState(null);
+
+  useEffect(()=>saveRosters(rosters),[rosters]);
+
+  const addPick=useCallback((team,slot,name,cost)=>{
+    setRosters(prev=>({...prev,[team]:[...(prev[team]||[]),{slot,name,cost}]}));
+  },[]);
+
+  const removePick=useCallback((team,name)=>{
+    setRosters(prev=>({...prev,[team]:(prev[team]||[]).filter(p=>p.name!==name)}));
+  },[]);
+
+  const reset=()=>{
+    if(confirm('Reset all rosters to the pre-draft spreadsheet data?\nThis cannot be undone.'))
+      setRosters(initRosters());
+  };
+
+  const TABS=[['dashboard','📊','Dashboard'],['addpick','➕','Add Pick'],['teams','👥','All Teams'],['available','🔍','Available']];
+
+  return (
+    <div className="app">
+      <header className="app-hdr">
+        <div style={{display:'flex',alignItems:'center',gap:10}}>
+          <span className="app-emoji">⚾</span>
+          <div>
+            <div className="app-name">AL Fantasy Draft 2026</div>
+            <div className="app-sub">Auction · $260 · 12 Teams · 9 Categories</div>
+          </div>
+        </div>
+        <nav className="app-nav">
+          {TABS.map(([id,em,lbl])=>(
+            <button key={id} className={`nav-b ${tab===id?'nav-a':''}`} onClick={()=>setTab(id)}>
+              {em} {lbl}
+            </button>
+          ))}
+        </nav>
+        <button className="reset-b" onClick={reset} title="Reset to spreadsheet data">↺ Reset</button>
+      </header>
+      <main className="app-main">
+        {tab==='dashboard'&&<Dashboard rosters={rosters} onTeamClick={setDetail}/>}
+        {tab==='addpick'&&<AddPick rosters={rosters} onAdd={addPick}/>}
+        {tab==='teams'&&<TeamsGrid rosters={rosters} onTeamClick={setDetail}/>}
+        {tab==='available'&&<Available rosters={rosters}/>}
+      </main>
+      {detail&&(
+        <TeamModal team={detail} picks={rosters[detail]||[]} onClose={()=>setDetail(null)} onRemove={removePick}/>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
